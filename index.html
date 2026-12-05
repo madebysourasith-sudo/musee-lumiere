@@ -411,7 +411,13 @@ html,body{background:var(--dk);color:var(--tx)}
 .book .go:disabled{background:transparent;color:var(--tx2);border-color:var(--ln);opacity:1}
 .book .fine{text-align:center;font-size:13px;text-wrap:pretty;max-width:42ch;margin:16px auto 0}
 @media (max-width:420px){.days{gap:4px}.day{padding:9px 0 8px;border-radius:8px}.day span{font-size:10px}.slots{grid-template-columns:repeat(3,1fr)}.tk{gap:12px}.tk .pr{min-width:2.4em;font-size:20px}}
+
+/* framed by a host (Aura) that pins its badge bottom-right: lift what sits there */
+html.framed .open,html.framed .hint{translate:0 -50px}
+html.framed .fbar{padding-bottom:64px}
+html.framed .expo-bar{right:calc(var(--gut) + 150px)}
 </style>
+<script>try { if (window.self !== window.top) document.documentElement.classList.add('framed'); } catch(e){ document.documentElement.classList.add('framed'); }</script>
 </head>
 <body>
 
