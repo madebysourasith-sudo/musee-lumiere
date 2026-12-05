@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="fr">
 <head>
+<script>/* lum-bridge: orders from the landing by message, only when it cannot reach in (sandboxed host) */
+(function(){ if (window.parent === window) return; var P = window.parent, same = true; try { void P.document.body; } catch(e){ same = false; } if (same) return;
+  window.__bridged = true;
+  var rep = function(){ try { P.postMessage({ __lum:1, t:'state', sh:document.documentElement.scrollHeight, ih:innerHeight, ready:!!window.__ready, sc:!!window.__sc }, '*'); } catch(e){} };
+  addEventListener('message', function(e){ var m = e.data; if (e.source !== P || !m || m.__lum !== 1) return;
+    if (m.t === 'set') window[m.k] = m.v;
+    else if (m.t === 'scroll') window.scrollTo(0, m.y);
+    else if (m.t === 'run') { try { (new Function('return (' + m.src + ')'))().apply(null, [window].concat(m.args || [])); } catch(err){ console.warn('lum-bridge', err); } }
+    else if (m.t === 'call') { var p = m.path.split('.'), fn = p.pop(), o = window; p.forEach(function(k){ o = o && o[k]; }); if (o && typeof o[fn] === 'function') o[fn].apply(o, m.args || []); }
+    else if (m.t === 'ev') { var c = document.getElementById('gl') || document.querySelector('canvas'); if (!c) return; var Ev = m.type === 'dblclick' ? MouseEvent : PointerEvent;
+      c.dispatchEvent(new Ev(m.type, { clientX:m.x, clientY:m.y, pointerId:m.pid, pointerType:m.ptype, button:m.button, buttons:m.buttons, bubbles:true, cancelable:true })); }
+    rep(); });
+  setInterval(rep, 300); addEventListener('load', rep); addEventListener('resize', rep); rep();
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Antiquities Room</title>
@@ -638,7 +653,7 @@ function placeCamera() {
   el.addEventListener('pointermove', e => { if (appr.t > 0) return; if (!down) { hoverAt(e.clientX, e.clientY); return; }
     rig.tYaw = THREE.MathUtils.clamp(down.yaw - (e.clientX - down.x) / innerWidth * 2.2, -YAW_MAX, YAW_MAX);
     rig.tPitch = THREE.MathUtils.clamp(down.p + (e.clientY - down.y) / innerHeight * .9, -.45, .5); });
-  const up = e => { if (down && e && e.type === 'pointerup' && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 7 && appr.t < .5) { const i = pickAt(e.clientX, e.clientY); if (i >= 0 && window.parent !== window && window.parent.__scPick) window.parent.__scPick(i); }
+  const up = e => { if (down && e && e.type === 'pointerup' && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 7 && appr.t < .5) { const i = pickAt(e.clientX, e.clientY); if (i >= 0 && window.parent !== window) { try { if (window.parent.__scPick) window.parent.__scPick(i); } catch(err){ window.parent.postMessage({ __lum:1, t:'scPick', i:i }, '*'); } } }
     down = null; el.classList.remove('drag'); };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('wheel', e => { if (window.parent !== window) return; e.preventDefault(); rig.tDist = THREE.MathUtils.clamp(rig.tDist + e.deltaY * .003, 2.6, CFG.dist + .3); hint.classList.add('out'); }, { passive: false });
@@ -661,7 +676,7 @@ function setHover(i) {
   if (i === hov) return;
   if (hov >= 0) PICK[hov].grp.children[0].material.emissiveIntensity = PICK[hov].ei;
   hov = i; if (hov >= 0) PICK[hov].grp.children[0].material.emissiveIntensity = PICK[hov].ei * 1.55;
-  dirty = true; if (window.parent !== window && window.parent.__scHover) window.parent.__scHover(i);
+  dirty = true; if (window.parent !== window) { try { if (window.parent.__scHover) window.parent.__scHover(i); } catch(e){ window.parent.postMessage({ __lum:1, t:'scHover', i:i }, '*'); } }
 }
 function hoverAt(x, y) { setHover(appr.t > 0 ? -1 : pickAt(x, y)); }
 const appr = { i: 2, t: 0, from: null, path: null };

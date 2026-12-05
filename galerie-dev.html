@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="fr">
 <head>
+<script>/* lum-bridge: orders from the landing by message, only when it cannot reach in (sandboxed host) */
+(function(){ if (window.parent === window) return; var P = window.parent, same = true; try { void P.document.body; } catch(e){ same = false; } if (same) return;
+  window.__bridged = true;
+  var rep = function(){ try { P.postMessage({ __lum:1, t:'state', sh:document.documentElement.scrollHeight, ih:innerHeight, ready:!!window.__ready, sc:!!window.__sc }, '*'); } catch(e){} };
+  addEventListener('message', function(e){ var m = e.data; if (e.source !== P || !m || m.__lum !== 1) return;
+    if (m.t === 'set') window[m.k] = m.v;
+    else if (m.t === 'scroll') window.scrollTo(0, m.y);
+    else if (m.t === 'run') { try { (new Function('return (' + m.src + ')'))().apply(null, [window].concat(m.args || [])); } catch(err){ console.warn('lum-bridge', err); } }
+    else if (m.t === 'call') { var p = m.path.split('.'), fn = p.pop(), o = window; p.forEach(function(k){ o = o && o[k]; }); if (o && typeof o[fn] === 'function') o[fn].apply(o, m.args || []); }
+    else if (m.t === 'ev') { var c = document.getElementById('gl') || document.querySelector('canvas'); if (!c) return; var Ev = m.type === 'dblclick' ? MouseEvent : PointerEvent;
+      c.dispatchEvent(new Ev(m.type, { clientX:m.x, clientY:m.y, pointerId:m.pid, pointerType:m.ptype, button:m.button, buttons:m.buttons, bubbles:true, cancelable:true })); }
+    rep(); });
+  setInterval(rep, 300); addEventListener('load', rep); addEventListener('resize', rep); rep();
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lumière — la galerie</title>

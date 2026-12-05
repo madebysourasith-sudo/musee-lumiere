@@ -753,17 +753,37 @@ const scenes = [...document.querySelectorAll('.scene')].map(el => ({
   rooms:[...el.querySelectorAll('.room')].map(r => ({ el:r, ifr:r.querySelector('iframe'), key:r.dataset.room, src:r.dataset.src, u:(r.dataset.u || '0,1').split(',').map(Number), loaded:false, win:null, active:false, lastTop:-1 })) }));
 const hero = scenes[0], room = k => hero.rooms.find(m => m.key === k);
 
-function load(r){
-  if (r.ifr.src) return;
-  r.ifr.addEventListener('load', () => {
-    const w = r.ifr.contentWindow; r.win = w; w.__noNav = true;
+const ROOM_SETUP = function(w, key, HIDE, remote){
     // the hall keeps its own title and captions (only its name tags go: the page has its nav)
-    if (r.key === 'hall') try { const q = sel => w.document.querySelector(sel), set = (sel, html) => { const e = q(sel); if (e) e.innerHTML = html; };
+    if (key === 'hall') try { const q = sel => w.document.querySelector(sel), set = (sel, html) => { const e = q(sel); if (e) e.innerHTML = html; };
       set('#hero h1', 'A museum<br>of light.'); set('#hero p', 'Museum of Art · three rooms, from Antiquity to the 19th century'); set('#cue', 'Scroll to enter<i></i>');
       set('#cap1 h2', 'At the heart of the Hall, a shard of light is waiting.'); set('#cap1 p', 'Each room holds a piece of it');
       set('#cap2 h2', 'It dives. Follow it.'); set('#cap2 p', 'Under the water, the first room');
       w.document.documentElement.lang = 'en'; w.document.head.insertAdjacentHTML('beforeend', '<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,200;0,300;0,400;1,300&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">'); } catch(e){}
-    try { w.document.head.insertAdjacentHTML('beforeend', r.key === 'hall' ? '<style>:root{--serif:"Spectral",Georgia,serif!important;--mono:"Hanken Grotesk",system-ui,sans-serif!important}.ui.mark,.ui.where{display:none!important}.ui.hero p,.ui.cue{font-family:"Hanken Grotesk",system-ui,-apple-system,sans-serif!important;letter-spacing:.02em!important;font-size:14px!important}@media (max-width:700px){.ui.cue{display:none!important}}</style>' : HIDE); } catch(e){}
+    try { w.document.head.insertAdjacentHTML('beforeend', key === 'hall' ? '<style>:root{--serif:"Spectral",Georgia,serif!important;--mono:"Hanken Grotesk",system-ui,sans-serif!important}.ui.mark,.ui.where{display:none!important}.ui.hero p,.ui.cue{font-family:"Hanken Grotesk",system-ui,-apple-system,sans-serif!important;letter-spacing:.02em!important;font-size:14px!important}@media (max-width:700px){.ui.cue{display:none!important}}</style>' : HIDE); } catch(e){}
+  if (remote){ const raf = w.requestAnimationFrame.bind(w); w.requestAnimationFrame = cb => !w.__paused ? raf(cb) : w.setTimeout(() => w.requestAnimationFrame(cb), 200); }
+};
+/* inside a sandboxed host (Aura shows the page in a frame without allow-same-origin) each room has its own opaque origin:
+   it is then driven by message through a stand-in window that keeps the same shape as the real one */
+function remoteWin(r){
+  const st = { sh:1, ih:innerHeight, ready:false, sc:false }, last = {};
+  const post = m => { try { r.ifr.contentWindow.postMessage(Object.assign({ __lum:1 }, m), '*'); } catch(e){} };
+  addEventListener('message', e => { const d = e.data; if (e.source !== r.ifr.contentWindow || !d || d.__lum !== 1) return;
+    if (d.t === 'state') Object.assign(st, d); else if (d.t === 'scHover' && window.__scHover) window.__scHover(d.i); else if (d.t === 'scPick' && window.__scPick) window.__scPick(d.i); });
+  const sc = { target:i => { if (last.tg !== i){ last.tg = i; post({ t:'call', path:'__sc.target', args:[i] }); } },
+               approach:p => { p = Math.round(p * 1000) / 1000; if (last.ap !== p){ last.ap = p; post({ t:'call', path:'__sc.approach', args:[p] }); } } };
+  const base = { __remote:true, post, document:{ documentElement:{ get scrollHeight(){ return st.sh; } } },
+    get innerHeight(){ return st.ih; }, get __ready(){ return st.ready; }, get __sc(){ return st.sc ? sc : null; }, scrollTo:(x, y) => post({ t:'scroll', y }) };
+  return new Proxy(base, { set(o, k, v){ if (last[k] !== v){ last[k] = v; post({ t:'set', k, v }); } return true; } });
+}
+
+function load(r){
+  if (r.ifr.src) return;
+  r.ifr.addEventListener('load', () => {
+    let w = r.ifr.contentWindow, remote = false; try { void w.document.body; } catch(e){ remote = true; }
+    if (remote){ const rw = remoteWin(r); r.win = rw; rw.__noNav = true; rw.post({ t:'run', src:ROOM_SETUP.toString(), args:[r.key, HIDE, true] }); r.loaded = true; r.lastTop = -1; return; }
+    r.win = w; w.__noNav = true;
+    ROOM_SETUP(w, r.key, HIDE, false);
     const raf = w.requestAnimationFrame.bind(w);   // hold the room while it is out of sight
     w.requestAnimationFrame = cb => r.active ? raf(cb) : w.setTimeout(() => w.requestAnimationFrame(cb), 200);
     r.loaded = true; r.lastTop = -1;
@@ -882,7 +902,9 @@ requestAnimationFrame(tick);
 
 /* ---------- hand the pointer to the room under it ---------- */
 scenes.forEach(s => {
-  const send = (type, e) => { const m = s.ptr || s.rooms.find(m => m.active && m.loaded); if (!m || !m.loaded) return; try { const w = m.win, c = w.document.getElementById('gl') || w.document.querySelector('canvas');
+  const send = (type, e) => { const m = s.ptr || s.rooms.find(m => m.active && m.loaded); if (!m || !m.loaded) return;
+    if (m.win && m.win.__remote){ m.win.post({ t:'ev', type, x:e.clientX, y:e.clientY, pid:e.pointerId || 1, ptype:e.pointerType || 'mouse', button:e.button || 0, buttons:e.buttons || 0 }); return; }
+    try { const w = m.win, c = w.document.getElementById('gl') || w.document.querySelector('canvas');
     const Ev = type === 'dblclick' ? w.MouseEvent : w.PointerEvent;
     c.dispatchEvent(new Ev(type, { clientX:e.clientX, clientY:e.clientY, pointerId:e.pointerId || 1, pointerType:e.pointerType || 'mouse', button:e.button || 0, buttons:e.buttons || 0, bubbles:true, cancelable:true })); } catch(err){} };
   ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'dblclick'].forEach(t => s.stage.addEventListener(t, e => {
