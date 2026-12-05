@@ -962,7 +962,7 @@ function layout(){
   W = w; H = h; renderer.setSize(w, h); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2);
   floor.getRenderTarget().setSize(Math.round(w * DPR * 0.6), Math.round(h * DPR * 0.6));
   water.getRenderTarget().setSize(Math.round(w * DPR * 0.75), Math.round(h * DPR * 0.75));
-  camera.aspect = w / h; camera.fov = w / h < 1 ? 62 : 38; camera.updateProjectionMatrix(); underMat.uniforms.uAsp.value = w / h;
+  camera.aspect = w / h; camera.fov = w / h < 1 ? 53 : 38; camera.updateProjectionMatrix(); underMat.uniforms.uAsp.value = w / h;
   pMat.uniforms.uPix.value = h * DPR * 0.028; dustMat.uniforms.uPix.value = h * DPR * 0.02;
   return true;
 }
@@ -1003,6 +1003,12 @@ function camAt(t){
   const look = new THREE.Vector3(0, lerp(3.8, 4.5, a), SHARD.z)
     .lerp(new THREE.Vector3(0, -1.6, SHARD.z + 0.4), ease(b))
     .lerp(new THREE.Vector3(0, -9.0, SHARD.z - 0.15), ease(c));
+  // Frame the opening like a gallery spread. The sightline returns to the
+  // centre of the pool before the descent, in either orientation.
+  const opening = 1 - SS(t, 0.02, 0.27);
+  const portrait = camera.aspect < 1;
+  look.x -= portrait ? 0 : Math.min(3.8, 2 * camera.aspect) * opening;
+  look.y -= portrait ? 2.9 * opening : 0;
   return { pos, look };
 }
 let last = performance.now(), time = 0, lastFrame = 0;
@@ -1074,7 +1080,7 @@ function frame(now = performance.now()){
   lastFrame = now; if (!layout()) return;
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
   if (dt > 0){ ftAvg += (dt * 1000 - ftAvg) * 0.05; if (++ftN > 90){ if (ftAvg > 27) lowGPU = true; else if (ftAvg < 19) lowGPU = false; } }
-  readScroll(); update(dt); composer.render(); if (window.__afterFrame) window.__afterFrame(p);
+  readScroll(); update(dt); composer.render(); if (envReady && arrive === 0) window.__ready = true; if (window.__afterFrame) window.__afterFrame(p);
 }
 function tick(now){ requestAnimationFrame(tick); frame(now); }
 requestAnimationFrame(tick);

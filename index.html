@@ -53,28 +53,57 @@ img{display:block;max-width:100%}
 .scene[data-look] .stage{cursor:grab}
 #hero .stage::before{opacity:0;transition:opacity .6s ease;content:'';position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(to top,rgba(10,6,10,.55),rgba(10,6,10,0));pointer-events:none;z-index:1}
 #hero .stage.shade::before{opacity:1}
-#hero .cap,#hero .hint,#hero .open{z-index:2}
+#hero .cap,#hero .hint{z-index:2}
 .cap.top::before{content:'';position:absolute;left:calc(-1 * var(--gut));top:-60px;width:calc(100% + 2 * var(--gut) + 120px);height:calc(100% + 140px);background:radial-gradient(ellipse at 20% 40%,rgba(10,6,10,.5),rgba(10,6,10,0) 70%);z-index:-1;pointer-events:none}
 .stage.drag{cursor:grabbing !important}
 .stage.can-pick{cursor:pointer !important}
-.open{position:absolute;right:var(--gut);bottom:clamp(28px,6vh,56px);max-width:360px;color:var(--cream);text-align:right;text-shadow:0 1px 18px rgba(0,0,0,.55)}
-.open small{display:block;font:500 13px/1 var(--sans);letter-spacing:.06em;opacity:.85}
-.open b{display:block;font:300 clamp(26px,2.4vw,34px)/1.05 var(--serif);margin:8px 0 6px}
-.open span{display:block;font:400 14px/1.45 var(--sans);opacity:.88}
-.open .today{font:500 14px/1.4 var(--sans);margin-top:16px}
 .pill.solid{background:var(--cream);color:var(--ink);border-color:var(--cream);height:48px;padding:0 22px;margin-top:16px;text-shadow:none;font-size:14px}
 .pill.solid:hover{background:transparent;color:var(--cream)}
-@media (max-width:700px){.open{top:72px;bottom:auto;left:var(--gut);right:var(--gut);max-width:none;text-align:left}.open b{font-size:24px}.open .today{margin-top:8px}.pill.solid{height:42px;margin-top:12px}}
 .cap.top{top:clamp(24px,5vh,48px);bottom:auto;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 30px rgba(0,0,0,.75)}
 @media (max-width:700px){#hero .hint{display:none}}
-[data-show]{opacity:0;pointer-events:none}
+[data-show],[data-v]:not(.hall-intro){opacity:0;pointer-events:none}
 .cap{position:absolute;left:var(--gut);bottom:clamp(28px,6vh,56px);color:var(--cream);max-width:440px;text-shadow:0 1px 20px rgba(0,0,0,.55)}
 .cap small{font:500 13px/1 var(--sans);letter-spacing:.06em;opacity:.85}
 .cap b{display:block;font:300 clamp(30px,3.4vw,46px)/1.05 var(--serif);margin:10px 0}
 .cap span{font:400 15px/1.55 var(--sans);opacity:.86}
 .hint{position:absolute;right:var(--gut);bottom:clamp(28px,6vh,56px);color:var(--cream);font:500 13px/1 var(--sans);letter-spacing:.06em;text-shadow:0 1px 14px rgba(0,0,0,.6)}
-/* the hero's words are the stone title in the painting scene; the heading stays for screen readers */
-.hero{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Opening wall text and the view into the Hall */
+#inside-hall{position:absolute;top:125vh}
+.room[data-room="hall"]{visibility:visible;background:#17101b url("assets/landing/hall-wide.webp") center/cover no-repeat}
+.room[data-room="hall"] iframe{opacity:0;transition:opacity .65s ease}
+.room[data-room="hall"].ready iframe{opacity:1}
+.hall-intro{position:absolute;inset:0;z-index:2;color:var(--cream);pointer-events:none;
+  background:linear-gradient(90deg,rgba(15,9,12,.68),transparent 58%),linear-gradient(0deg,rgba(15,9,12,.92),transparent 30%)}
+.hall-copy{position:absolute;left:var(--gut);top:48%;transform:translateY(-50%)}
+.hall-room,.hall-bill small{display:block;font:500 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.hall-room{display:flex;align-items:center;gap:12px;color:#f4dbb7}
+.hall-room::before{content:"";width:32px;height:1px;background:currentColor}
+.hall-copy h1{font:300 clamp(66px,min(8.7vw,16vh),148px)/.9 var(--serif);letter-spacing:-.067em;margin:20px 0 26px}
+.hall-copy h1 em{display:block;font-weight:300;color:#f4d9b1}
+.hall-enter{display:inline-flex;align-items:center;gap:12px;min-height:44px;font:500 14px var(--sans)}
+.hall-enter i{display:grid;place-items:center;width:38px;height:38px;border:1px solid #e8cfab9c;border-radius:50%;color:#f4dbb7;font:400 20px Georgia;transition:background .2s,color .2s}
+.hall-enter:hover i,.hall-enter:focus-visible i{background:#f4dbb7;color:#1b1012}
+.hall-intro a{pointer-events:auto}
+.hall-intro a:focus-visible{outline:2px solid #f4dbb7;outline-offset:5px}
+.hall-bill{position:absolute;bottom:clamp(18px,3.5vh,40px);left:var(--gut);right:var(--gut);display:flex;align-items:end;justify-content:space-between;gap:16px;border-top:1px solid #e9d6b94f;padding-top:14px}
+.hall-bill small{color:#e6c9a0;margin-bottom:3px}
+.hall-bill strong{font:300 clamp(24px,2.3vw,38px)/1.1 var(--serif);letter-spacing:-.035em}
+.hall-bill a:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+.hall-bill .until,.hall-bill .today{font:400 13px/1.4 var(--sans);color:#e2d9cc}
+.hall-bill .until{margin-left:14px}.hall-bill .today{text-align:right}
+@media (max-aspect-ratio:1/1){
+  .room[data-room="hall"]{background-image:url("assets/landing/hall-portrait.webp")}
+  .hall-intro{background:linear-gradient(0deg,rgba(14,9,14,.94),rgba(14,9,14,.7) 24%,transparent 58%)}
+  .hall-copy{top:auto;bottom:clamp(112px,16vh,156px);transform:none}
+  .hall-copy h1{font-size:clamp(55px,min(14vw,9.5vh),100px);margin:12px 0 14px}
+  .hall-bill{align-items:center;padding-top:10px}.hall-bill .until{display:block;margin:3px 0 0}
+  .hall-bill .today{max-width:14ch}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  .hall-copy h1{font-size:clamp(38px,12vh,60px);margin:5px 0}
+  .hall-bill{bottom:8px;padding-top:5px}.hall-copy{top:48%}
+}
+@media (prefers-reduced-motion:reduce){.room[data-room="hall"] iframe,.hall-enter i{transition:none}}
 
 /* the limewash between rooms and walls */
 #toile,.tl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -413,7 +442,8 @@ html,body{background:var(--dk);color:var(--tx)}
 @media (max-width:420px){.days{gap:4px}.day{padding:9px 0 8px;border-radius:8px}.day span{font-size:10px}.slots{grid-template-columns:repeat(3,1fr)}.tk{gap:12px}.tk .pr{min-width:2.4em;font-size:20px}}
 
 /* framed by a host (Aura) that pins its badge bottom-right: lift what sits there */
-html.framed .open,html.framed .hint{translate:0 -50px}
+html.framed .hint{translate:0 -50px}
+html.framed .hall-bill{right:calc(var(--gut) + 72px)}
 html.framed .fbar{padding-bottom:64px}
 html.framed .expo-bar{right:calc(var(--gut) + 150px)}
 </style>
@@ -438,6 +468,7 @@ html.framed .expo-bar{right:calc(var(--gut) + 150px)}
   <!-- one stage, four rooms: the éclat falls into the pool and we follow it under the water into the Salle des Antiques;
        a click on one of its paintings takes us up to that painting, on its own wall, where a blow tears it open onto the gallery -->
   <section class="scene" id="hero" data-look data-nowash style="--len:2400vh" aria-label="The Hall, the Antiquities Room, a painting, the Gallery, then one of its paintings opening onto another">
+    <span id="inside-hall" tabindex="-1" aria-label="Inside the Hall"></span>
     <div class="stage">
       <div class="room" data-room="hall" data-src="hall-seul-dev.html"><iframe title="The museum hall and its shard of light" tabindex="-1"></iframe></div>
       <div class="room" data-room="sculpture" data-src="sculpture.html?v=24"><iframe title="The Antiquities Room" tabindex="-1"></iframe></div>
@@ -446,19 +477,24 @@ html.framed .expo-bar{right:calc(var(--gut) + 150px)}
       <canvas id="toile3" class="tl" role="img" aria-label="Harbour at Sunset, on the other side of the painting"></canvas>
       <canvas id="toile2" class="tl" role="img" aria-label="The Walker on the Ridge, full screen"></canvas>
       <canvas id="toile" role="img" aria-label="The chosen painting, full screen"></canvas>
-      <h1 class="hero">Lumière, a museum to walk through. In the Hall, a shard of light dives into the pool; under the water, the Antiquities Room; behind one of its paintings, the Gallery.</h1>
-      <div class="open" data-v="-40,70">
-        <p class="ex"><small>Exhibition</small><b>Golden Hours</b><span>Landscapes, 17th – 19th century · until 1 March 2027</span></p>
-        <p class="today" id="today">Open today, 10 am – 6 pm</p>
-        <a class="pill solid" href="#billets">Book a ticket · from €10</a>
+      <div class="hall-intro" data-v="-40,70">
+        <div class="hall-copy">
+          <p class="hall-room">Room I · The Hall</p>
+          <h1>A museum <em>of light.</em></h1>
+          <a class="hall-enter" href="#salles"><i aria-hidden="true">↓</i>Enter the museum</a>
+        </div>
+        <div class="hall-bill">
+          <a href="#exposition"><small>Now exhibiting</small><strong>Golden Hours</strong><span class="until">Until 1 March 2027</span></a>
+          <p class="today" id="today">Open today, 10 am – 6 pm</p>
+        </div>
       </div>
-      <div class="cap" data-v="560,770"><small>Room 2</small><b>The Antiquities Room</b><span>Six paintings around the goddess. Click one to step inside it.</span></div>
+      <div class="cap" inert data-v="560,770"><small>Room 2</small><b>The Antiquities Room</b><span>Six paintings around the goddess. Click one to step inside it.</span></div>
       <div class="hint" data-v="580,700">Drag to walk around the statue</div>
-      <div class="cap top" data-v="846,905" id="capToile"><small>The painting</small><b class="nm">Venus and Cupid</b><span>Keep scrolling: it gives way.</span></div>
-      <div class="cap" data-v="1215,1330"><small>Room 3</small><b>The Gallery</b><span>Scroll to walk on. Drag to look around, all the way up to the skylight.</span></div>
+      <div class="cap top" inert data-v="846,905" id="capToile"><small>The painting</small><b class="nm">Venus and Cupid</b><span>Keep scrolling: it gives way.</span></div>
+      <div class="cap" inert data-v="1215,1330"><small>Room 3</small><b>The Gallery</b><span>Scroll to walk on. Drag to look around, all the way up to the skylight.</span></div>
       <div class="hint" data-v="1215,1560">Drag to look around</div>
-      <div class="cap" data-v="1530,1665"><small>Golden Hours · Johan Ekdahl, 1838</small><b>The Walker on the Ridge</b><span>At the far end of the Gallery, the great landscape. Keep going: we step inside it.</span></div>
-      <div class="cap" data-v="2110,2460"><small>On the other side · Hendrik Solvaag, 1845</small><b>Harbour at Sunset</b><span>One painting leads to another. This one hangs in Golden Hours, until 1 March.</span><a class="pill solid" href="#billets">Book a ticket · from €10</a></div>
+      <div class="cap" inert data-v="1530,1665"><small>Golden Hours · Johan Ekdahl, 1838</small><b>The Walker on the Ridge</b><span>At the far end of the Gallery, the great landscape. Keep going: we step inside it.</span></div>
+      <div class="cap" inert data-v="2110,2460"><small>On the other side · Hendrik Solvaag, 1845</small><b>Harbour at Sunset</b><span>One painting leads to another. This one hangs in Golden Hours, until 1 March.</span><a class="pill solid" href="#billets">Book a ticket · from €10</a></div>
     </div>
   </section>
 
@@ -760,13 +796,12 @@ const scenes = [...document.querySelectorAll('.scene')].map(el => ({
 const hero = scenes[0], room = k => hero.rooms.find(m => m.key === k);
 
 const ROOM_SETUP = function(w, key, HIDE, remote){
-    // the hall keeps its own title and captions (only its name tags go: the page has its nav)
+    // The landing owns the opening title. The Hall keeps the captions along its walk.
     if (key === 'hall') try { const q = sel => w.document.querySelector(sel), set = (sel, html) => { const e = q(sel); if (e) e.innerHTML = html; };
-      set('#hero h1', 'A museum<br>of light.'); set('#hero p', 'Museum of Art · three rooms, from Antiquity to the 19th century'); set('#cue', 'Scroll to enter<i></i>');
       set('#cap1 h2', 'At the heart of the Hall, a shard of light is waiting.'); set('#cap1 p', 'Each room holds a piece of it');
       set('#cap2 h2', 'It dives. Follow it.'); set('#cap2 p', 'Under the water, the first room');
       w.document.documentElement.lang = 'en'; w.document.head.insertAdjacentHTML('beforeend', '<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,200;0,300;0,400;1,300&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">'); } catch(e){}
-    try { w.document.head.insertAdjacentHTML('beforeend', key === 'hall' ? '<style>:root{--serif:"Spectral",Georgia,serif!important;--mono:"Hanken Grotesk",system-ui,sans-serif!important}.ui.mark,.ui.where{display:none!important}.ui.hero p,.ui.cue{font-family:"Hanken Grotesk",system-ui,-apple-system,sans-serif!important;letter-spacing:.02em!important;font-size:14px!important}@media (max-width:700px){.ui.cue{display:none!important}}</style>' : HIDE); } catch(e){}
+    try { w.document.head.insertAdjacentHTML('beforeend', key === 'hall' ? '<style>:root{--serif:"Spectral",Georgia,serif!important;--mono:"Hanken Grotesk",system-ui,sans-serif!important}.ui.mark,.ui.where,.ui.hero,.ui.cue{display:none!important}</style>' : HIDE); } catch(e){}
   if (remote){ const raf = w.requestAnimationFrame.bind(w); w.requestAnimationFrame = cb => !w.__paused ? raf(cb) : w.setTimeout(() => w.requestAnimationFrame(cb), 200); }
 };
 /* inside a sandboxed host (Aura shows the page in a frame without allow-same-origin) each room has its own opaque origin:
@@ -796,6 +831,7 @@ function load(r){
   });
   r.ifr.src = r.src;
 }
+const enterHall = document.querySelector('.hall-enter');
 load(room('hall'));
 setTimeout(() => load(room('sculpture')), 2500);   // the Salle des Antiques loads behind the hall,
 setTimeout(() => load(room('galerie')), 7000);     // and the gallery behind that
@@ -841,6 +877,10 @@ function heroTick(u, onScreen){
   const v = vOf(u), S = sc(), H = room('hall'), C = room('sculpture'), G = room('galerie');
   const vis = { hall:onScreen && v < 540, sculpture:onScreen && v > 500 && v < 840, galerie:onScreen && v > 810 && v < 1712 };
   for (const m of hero.rooms){ m.el.style.visibility = vis[m.key] ? 'visible' : 'hidden'; m.active = vis[m.key]; if (m.win) m.win.__paused = !vis[m.key]; }
+  if (H.win && H.win.__ready && !H.el.classList.contains('ready')){
+    H.el.classList.add('ready');
+    enterHall.href = '#inside-hall';
+  }
   hero.stage.classList.toggle('shade', v > 540);   // a soft ground under our captions once the hall (which has its own) is behind
   hero.ptr = v < 520 ? H : v < 840 ? C : v > V_GAL - 20 && v < V_DIVE ? G : null;
   // the hall: its own walk, ending under the water in its own black veil
@@ -887,7 +927,8 @@ function tick(){
       m.el.style.visibility = shown ? 'visible' : 'hidden'; m.active = shown; if (m.win) m.win.__paused = !shown;
       if (m.loaded && shown){ try { const top = WALK[m.key](m.win, clamp((u - m.u[0]) / (m.u[1] - m.u[0]), 0, 1)); if (Math.abs(top - m.lastTop) > 0.5){ m.win.scrollTo(0, top); m.lastTop = top; } } catch(e){} }
     }
-    for (const o of s.shows){ const [a, b] = o.r, x = o.v ? v : u, w = o.v ? 14 : 0.03, k = shown ? sm((x - a) / w) * (1 - sm((x - b + w) / w)) : 0; o.e.style.opacity = k.toFixed(3); o.e.style.pointerEvents = k > 0.5 ? 'auto' : 'none'; }
+    for (const o of s.shows){ const [a, b] = o.r, x = o.v ? v : u, w = o.v ? 14 : 0.03, k = shown ? sm((x - a) / w) * (1 - sm((x - b + w) / w)) : 0; o.e.style.opacity = k.toFixed(3); o.e.inert = k <= 0.5;
+      o.e.style.pointerEvents = k > 0.5 && !o.e.classList.contains('hall-intro') ? 'auto' : 'none'; }
     if (r.top <= 0 && u <= 1){
       const b0 = s.nowash ? 2 : B;
       if (s.enter && u < A){ mode = 2; amt = sm(u / A); }
