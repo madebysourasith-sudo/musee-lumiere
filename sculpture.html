@@ -564,24 +564,69 @@ const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/thr
 const gltfL = new GLTFLoader().setDRACOLoader(draco);
 const loadGLB = key => new Promise((res, rej) => gltfL.load(GLB[key], g => res(g.scene), undefined, rej));
 
+// Each tile stores the irradiance from rays refracted through a rippled surface.
+// Two wrapped border texels around each 128px tile keep the projection seamless.
+const waterLight = {
+  map:{ value:tl.load('assets/sculpture/water-light.webp') },
+  frame:{ value:0 }, strength:{ value:0 }
+};
+waterLight.map.value.flipY = false;
+waterLight.map.value.generateMipmaps = false;
+waterLight.map.value.minFilter = THREE.LinearFilter;
+
 // marble: light wraps around the forms and picks up a warm tint, the way stone lets light in
-function marbleize(mat, { wrap = .42, tint = '#ffd9b8', rough = .4, flatten = .35, cream = [.70, .62, .50], lowY0 = -9, lowY1 = -8 } = {}) {
+function marbleize(mat, { wrap = .42, tint = '#ffd9b8', rough = .4, flatten = .35, cream = [.70, .62, .50], lowY0 = -9, lowY1 = -8, underwater = false } = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     map: mat.map, normalMap: mat.normalMap, normalScale: new THREE.Vector2(.45, .45),
     aoMap: mat.aoMap, aoMapIntensity: .45, roughness: rough, color: '#f2f3f8',
     sheen: .08, sheenRoughness: .6, sheenColor: new THREE.Color('#fff1e0'), envMapIntensity: .8,
   });
+  m.customProgramCacheKey = () => underwater ? 'marble-with-water-light' : 'marble';
   m.onBeforeCompile = sh => {
     sh.uniforms.uWrap = { value: wrap }; sh.uniforms.uLow = { value: new THREE.Vector2(lowY0, lowY1) };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSY;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSY = (modelMatrix * vec4(transformed, 1.0)).y;'); sh.uniforms.uTint = { value: new THREE.Color(tint) }; sh.uniforms.uFlat = { value: flatten };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMarblePosition;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMarblePosition = (modelMatrix * vec4(transformed, 1.0)).xyz;'); sh.uniforms.uTint = { value: new THREE.Color(tint) }; sh.uniforms.uFlat = { value: flatten };
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uWrap; uniform vec3 uTint; uniform float uFlat; uniform vec2 uLow; varying float vSY;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix(diffuseColor.rgb, vec3(' + cream.join(',') + ') * mix(.55 + .45 * dot(diffuseColor.rgb, vec3(.33)) / .6, .97 + .03 * dot(diffuseColor.rgb, vec3(.33)), step(.99, uFlat)), uFlat);\n\tdiffuseColor.rgb *= mix(vec3(.74, .66, .56), vec3(1.), smoothstep(uLow.x, uLow.y, vSY));')
+      .replace('#include <common>', '#include <common>\nuniform float uWrap; uniform vec3 uTint; uniform float uFlat; uniform vec2 uLow; varying vec3 vMarblePosition;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix(diffuseColor.rgb, vec3(' + cream.join(',') + ') * mix(.55 + .45 * dot(diffuseColor.rgb, vec3(.33)) / .6, .97 + .03 * dot(diffuseColor.rgb, vec3(.33)), step(.99, uFlat)), uFlat);\n\tdiffuseColor.rgb *= mix(vec3(.74, .66, .56), vec3(1.), smoothstep(uLow.x, uLow.y, vMarblePosition.y));')
       .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment
         .replace('vec3 irradiance = dotNL * directLight.color;',
           'vec3 irradiance = dotNL * directLight.color;\n\tfloat wNL = saturate( ( dot( geometryNormal, directLight.direction ) + uWrap ) / ( 1.0 + uWrap ) );\n\tvec3 sssIrr = max( wNL - dotNL, 0.0 ) * directLight.color * uTint;')
         .replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
           'reflectedLight.directDiffuse += ( irradiance + sssIrr ) * BRDF_Lambert( material.diffuseColor );'));
+    if (underwater) {
+      sh.uniforms.uWaterMap = waterLight.map;
+      sh.uniforms.uWaterFrame = waterLight.frame;
+      sh.uniforms.uWaterLight = waterLight.strength;
+      sh.uniforms.uHead = { value:face };
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>
+          uniform sampler2D uWaterMap;
+          uniform float uWaterFrame, uWaterLight;
+          uniform vec3 uHead;
+          float waterIrradiance(vec2 p, float frame){
+            vec2 tile = vec2(mod(frame,10.), floor(frame / 10.));
+            float value = texture2D(uWaterMap, (tile * 132. + 2. + fract(p) * 128.) / 1320.).r;
+            return exp2(3. * value) - 1.;
+          }`)
+        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          if (uWaterLight > 0.) {
+            vec3 offset = vMarblePosition - uHead;
+            float pool = 1. - smoothstep(.14, .52, length(offset * vec3(1.45, 1.24, 1.1)));
+            // Project along the shaft of light. Forehead, nose and cheeks intercept it at different depths.
+            vec3 lightDir = normalize(vec3(-.32,.75,.58));
+            vec3 across = normalize(cross(vec3(0.,1.,0.), lightDir));
+            vec3 along = cross(lightDir, across);
+            vec2 projected = vec2(dot(offset, across), dot(offset, along)) / .245 + vec2(.24,.62);
+            float tile = floor(uWaterFrame);
+            float energy = mix(waterIrradiance(projected, tile),
+              waterIrradiance(projected, mod(tile + 1., 100.)), fract(uWaterFrame));
+            float incidence = max(dot(inverseTransformDirection(normal, viewMatrix), lightDir), 0.);
+            float wet = uWaterLight * pool;
+            reflectedLight.directDiffuse *= mix(vec3(1.), vec3(.64,.78,.87), wet);
+            reflectedLight.directDiffuse += material.diffuseColor * vec3(.33,.62,.75)
+              * min(energy, 4.) * incidence * wet;
+          }`);
+    }
   };
   return m;
 }
@@ -596,7 +641,7 @@ function fitModel(obj, height, { yaw = 0 } = {}) {
 const SC = {};
 async function buildSculptures() {
   const st = await loadGLB('statue');
-  st.traverse(o => { if (o.isMesh) { o.material = marbleize(o.material, { flatten: 1, cream: [.47, .39, .28], wrap: .36, lowY0: PL_TOP + .05, lowY1: PL_TOP + 1.45 }); o.material.side = THREE.DoubleSide; o.material.shadowSide = THREE.FrontSide; o.material.aoMapIntensity = .3; o.material.roughness = .56; o.material.sheen = 0; o.castShadow = true; o.receiveShadow = false; } });
+  st.traverse(o => { if (o.isMesh) { o.material = marbleize(o.material, { underwater:true, flatten: 1, cream: [.47, .39, .28], wrap: .36, lowY0: PL_TOP + .05, lowY1: PL_TOP + 1.45 }); o.material.side = THREE.DoubleSide; o.material.shadowSide = THREE.FrontSide; o.material.aoMapIntensity = .3; o.material.roughness = .56; o.material.sheen = 0; o.castShadow = true; o.receiveShadow = false; } });
   SC.statue = fitModel(st, CFG.H, { yaw: +(Q.get('yaw') ?? -Math.PI / 2) });
   SC.statue.position.y = PL_TOP; scene.add(SC.statue);
   if (GLB.bust) {
@@ -843,6 +888,9 @@ function frame(now = performance.now()) {
   const falling = cameraProgress < 1 && !reducedMotion.matches && !window.__paused;
   if (!moving && !dirty && !falling) return;   // a still picture costs nothing
   dirty = false;
+  waterLight.strength.value = falling && waterLight.map.value.image
+    ? THREE.MathUtils.smoothstep(cameraProgress, .015, .23) * (1 - THREE.MathUtils.smoothstep(cameraProgress, .50, .88)) : 0;
+  waterLight.frame.value = (now * .005) % 100;
   scene.fog.density = falling ? .55 * (1 - THREE.MathUtils.smoothstep(cameraProgress, .12, .56)) : 0;
   beads.visible = falling && cameraProgress > .04 && cameraProgress < .99;
   if (beads.visible) fallWater(dt);
