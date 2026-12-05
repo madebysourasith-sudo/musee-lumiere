@@ -575,7 +575,7 @@ waterLight.map.value.generateMipmaps = false;
 waterLight.map.value.minFilter = THREE.LinearFilter;
 
 // World-space centrelines sampled from the same two paths as the moving beads.
-const filmSegments = 8;
+const filmSegments = 12;
 const cheekFilm = {
   centres:{ value:Array.from({length:2 * (filmSegments + 1)}, () => new THREE.Vector3()) },
   reach:{ value:new THREE.Vector2() }, strength:{ value:0 }, lamp:{ value:new THREE.Vector3() }
@@ -805,11 +805,14 @@ rotundaAir.mesh.position.set(face.x, face.y - .27, face.z + .05);
 scene.add(rotundaAir.mesh);
 
 // Control points sampled on the marble in GLTF model space, from temple to
-// jaw and down the other cheek. They follow the model's fitted scale and yaw.
+// chin and down the other cheek. They follow the model's fitted scale and yaw.
 const cheekRuns = [
   [[.00186,.41042,-.05356],[.00482,.40473,-.05195],[.00708,.40025,-.04974],
    [.00680,.39398,-.04982],[.00681,.38846,-.04848],[.00608,.38278,-.04721],
-   [.00451,.37689,-.04667],[.00374,.37041,-.04470],[.00279,.36450,-.04269],[.00292,.35891,-.03857]],
+   [.00451,.37689,-.04667],[.00374,.37041,-.04470],[.00279,.36450,-.04269],[.00292,.35891,-.03857],
+   [.00392,.35643,-.03597],[.00548,.35487,-.03251],[.00734,.35335,-.02841],
+   [.00808,.35207,-.02477],[.00803,.35127,-.02117],[.00634,.34923,-.01964],
+   [.00540,.34816,-.01971],[.00276,.34648,-.01891]],
   [[-.00355,.40719,.00194],[-.00434,.40244,.00230],[-.00273,.39809,.00161],
    [.00034,.39362,.00005],[.00194,.38885,-.00152]],
 ];
@@ -819,30 +822,61 @@ faceDrops.visible = false;
 scene.add(faceDrops);
 const runs = [];
 let lastDeposit = -Infinity;
+const chinStart = .40, chinContact = .57, chinRelease = .69;
+
 function prepareFaceDrops(model){
+  model.updateWorldMatrix(true, true); // Include the fitted plinth height in the impact raycast.
   const bead = new THREE.SphereGeometry(1, 16, 12);
   cheekRuns.forEach((points, i) => {
     const path = new THREE.CatmullRomCurve3(points.map(p => model.localToWorld(new THREE.Vector3(...p))));
-    const radius = i ? .0038 : .0048;
+    const radius = i ? .0038 : .0054;
     const water = new THREE.MeshPhysicalMaterial({ color:'#b3c6cb', metalness:.21,
       roughness:.10, clearcoat:1, envMapIntensity:1.4, transparent:true, depthWrite:false });
-    const drop = new THREE.Mesh(bead, water);
+    const drop = new THREE.Mesh(i === 0 ? bead.clone() : bead, water);
+    let clearance = 0;
+    if (i === 0) {
+      // Pin the narrowing upper tip to the marble until surface tension gives way.
+      const profile = bead.attributes.position.clone();
+      for (let j = 0; j < profile.count; j++) {
+        const y = profile.getY(j), neck = THREE.MathUtils.smoothstep(y, -.1, 1);
+        profile.setXYZ(j, profile.getX(j) * (1 - .60 * neck), y + .52 * neck,
+          profile.getZ(j) * (1 - .60 * neck));
+      }
+      drop.geometry.morphAttributes.position = [profile];
+      drop.updateMorphTargets();
+      const origin = path.getPointAt(1);
+      origin.y -= radius * 1.45 * 1.52;
+      const hit = new THREE.Raycaster(origin, new THREE.Vector3(0, -1, 0)).intersectObject(model, true)[0];
+      clearance = Math.max(0, (hit?.distance ?? .4) - radius);
+    }
     drop.scale.set(radius, radius * 1.45, radius * .8);
     for (let j = 0; j <= filmSegments; j++) {
       path.getPointAt(j / filmSegments, cheekFilm.centres.value[i * (filmSegments + 1) + j]);
     }
     faceDrops.add(drop);
-    runs.push({path, drop, start:.48 + i * .055, end:.84 + i * .055});
+    runs.push({path, drop, radius, clearance, start:i === 0 ? chinStart : .535,
+      end:i === 0 ? chinContact : .895});
   });
 }
 function slideFaceDrops(){
-  runs.forEach(({path, drop, start, end}, i) => {
+  runs.forEach(({path, drop, radius, clearance, start, end}, i) => {
     const t = THREE.MathUtils.smoothstep(cameraProgress, start, end);
-    const wet = THREE.MathUtils.smoothstep(cameraProgress, start, start + .035)
-      * (1 - THREE.MathUtils.smoothstep(cameraProgress, end - .025, end + .03));
+    const appear = THREE.MathUtils.smoothstep(cameraProgress, start, start + .035);
     path.getPointAt(t, drop.position);
-    drop.material.opacity = wet * .85;
     cheekFilm.reach.value.setComponent(i, t);
+    if (i === 0) {
+      const seated = THREE.MathUtils.smoothstep(t, .93, 1);
+      const stretch = seated * (.35 + .65 * THREE.MathUtils.smoothstep(cameraProgress, end, chinRelease));
+      const seconds = Math.max(0, cameraProgress - chinRelease) * 1.55;
+      const fall = .5 * 9.81 * seconds * seconds;
+      drop.position.y -= seated * radius * 1.45 * (1 + .52 * stretch) + Math.min(fall, clearance);
+      drop.morphTargetInfluences[0] = stretch * (1 - THREE.MathUtils.smoothstep(seconds, 0, .085));
+      drop.scale.y = radius * THREE.MathUtils.lerp(1.45, 1.04, THREE.MathUtils.smoothstep(seconds, 0, .085));
+      drop.visible = fall < clearance;
+      drop.material.opacity = appear * .94 * (1 - THREE.MathUtils.smoothstep(fall, .86 * clearance, clearance));
+    } else {
+      drop.material.opacity = appear * .85 * (1 - THREE.MathUtils.smoothstep(cameraProgress, end - .025, end + .03));
+    }
   });
 }
 reducedMotion.addEventListener('change', () => { dirty = true; });
@@ -946,7 +980,7 @@ function frame(now = performance.now()) {
     dirty = true;
   }
   const falling = cameraProgress < 1 && !reducedMotion.matches && !window.__paused;
-  if (reducedMotion.matches || window.__paused || cameraProgress <= .48) lastDeposit = -Infinity;
+  if (reducedMotion.matches || window.__paused || cameraProgress <= chinStart) lastDeposit = -Infinity;
   else if (falling && cameraProgress < .90) lastDeposit = now;
   // Hold the deposited film briefly, then let it dry in the room light, even after the rig settles.
   const moisture = 1 - THREE.MathUtils.smoothstep(now - lastDeposit, 900, 4800);
@@ -960,7 +994,7 @@ function frame(now = performance.now()) {
   beads.visible = falling && cameraProgress > .04 && cameraProgress < .99;
   if (beads.visible) fallWater(dt);
   rotundaAir.update(now / 1000, falling ? 1 - THREE.MathUtils.smoothstep(cameraProgress, .33, .56) : 0);
-  faceDrops.visible = falling && cameraProgress > .48 && cameraProgress < .93;
+  faceDrops.visible = falling && cameraProgress > chinStart && cameraProgress < .93;
   if (faceDrops.visible) slideFaceDrops();
   if (appr.t > 0 && appr.path) placeApproach();
   else if (falling) placeArrival();
