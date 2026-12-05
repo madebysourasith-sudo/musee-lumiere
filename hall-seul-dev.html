@@ -317,6 +317,9 @@ function mergeGeos(gs){
 }
 
 /* ---------- a midnight-blue barrel vault, set with stars ---------- */
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const shimmerStrength = { value:motionPreference.matches ? 0 : 1 };
+motionPreference.addEventListener('change', e => { shimmerStrength.value = e.matches ? 0 : 1; });
 {
   // The crown meets the old ceiling height, the shoulders spring from the upper cornice.
   const vaultY = angle => HH - 3.45 * (1 - Math.cos(angle));
@@ -344,15 +347,20 @@ function mergeGeos(gs){
   stars.setAttribute('size', new THREE.Float32BufferAttribute(sizes, 1));
   stars.setAttribute('tint', new THREE.Float32BufferAttribute(tints, 1));
   const starlight = new THREE.ShaderMaterial({
-    uniforms:{ pixelScale:{ value:1 } }, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-    vertexShader:`attribute float size, tint; uniform float pixelScale; varying float vTint, vSize;
+    uniforms:{ pixelScale:{ value:1 }, uTime:lightU.uTime, uShimmer:shimmerStrength }, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`attribute float size, tint; uniform float pixelScale, uTime, uShimmer; varying float vTint, vSize, vGlow;
       void main(){
         vec4 mv = modelViewMatrix * vec4(position, 1.);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = clamp((.04 + size * .085) * pixelScale * projectionMatrix[1][1] / max(.1, -mv.z), 1.6, 22.);
+        // Both cameras see the same phase, anchored to the star's position on the vault.
+        float phase = dot(position.xz, vec2(3.71, 2.53));
+        float pulse = sin(uTime * mix(.48, .94, tint) + phase);
+        float drift = sin(uTime * .35 + phase * 1.6);
+        vGlow = 1. + uShimmer * (.28 * pulse + .10 * drift);
         vTint = tint; vSize = size;
       }`,
-    fragmentShader:`varying float vTint, vSize;
+    fragmentShader:`varying float vTint, vSize, vGlow;
       void main(){
         vec2 p = abs(gl_PointCoord - .5) * 2.;
         float r = length(p);
@@ -360,7 +368,7 @@ function mergeGeos(gs){
         float rays = max(0., 1. - p.x - p.y) * exp(-14. * min(p.x, p.y));
         float light = core + rays * smoothstep(.9, 2., vSize) * .75;
         vec3 color = mix(vec3(.61,.72,1.), vec3(1.,.79,.46), vTint);
-        gl_FragColor = vec4(color, light * (.42 + .28 * vSize));
+        gl_FragColor = vec4(color * vGlow, light * (.42 + .28 * vSize));
       }`
   });
   const lights = new THREE.Points(stars, starlight);
@@ -411,9 +419,9 @@ scene.add(floor);
 
 const WATER_Y = -0.04;   // brim-full: the far lip barely shows
 const waterShader = {
-  uniforms:{ color:{ value:null }, tDiffuse:{ value:null }, textureMatrix:{ value:null }, uRip:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip1:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip2:{ value:new THREE.Vector4(0, -9, -100, 0) }, uBeam:{ value:1 }, uSink:{ value:0 }, uClear:{ value:0.92 }, uFoam:{ value:new THREE.Vector4(0, -9, -99, -99) }, ...lightU },
+  uniforms:{ color:{ value:null }, tDiffuse:{ value:null }, textureMatrix:{ value:null }, uShimmer:shimmerStrength, uRip:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip1:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip2:{ value:new THREE.Vector4(0, -9, -100, 0) }, uBeam:{ value:1 }, uSink:{ value:0 }, uClear:{ value:0.92 }, uFoam:{ value:new THREE.Vector4(0, -9, -99, -99) }, ...lightU },
   vertexShader:floorShader.vertexShader,
-  fragmentShader:`uniform sampler2D tDiffuse; uniform vec4 uRip, uRip1, uRip2; uniform float uBeam, uSink, uClear; uniform vec4 uFoam;
+  fragmentShader:`uniform sampler2D tDiffuse; uniform vec4 uRip, uRip1, uRip2; uniform float uBeam, uSink, uClear, uShimmer; uniform vec4 uFoam;
     float ringAt(vec2 q, vec4 R, float t){ float age = t - R.z, d = distance(q, R.xy), front = age * 1.15; return sin((d - front) * 11.0) * exp(-abs(d - front) * 2.2) * exp(-age * 0.55) * step(0.0, age) * R.w; } varying vec4 vUv; varying vec3 vW;
     ${LIGHT_GLSL}
     void main(){
@@ -424,12 +432,16 @@ const waterShader = {
       vec2 g = vec2(hx - h0, hz - h0) * 0.9 + vec2(sin(q.y * 7.0 + uTime * 0.7), cos(q.x * 6.0 - uTime * 0.6)) * 0.04 + (vec2(vn(q * 5.0 + vec2(t * 2.0, 0.0)), vn(q * 5.0 + vec2(3.7, -t * 2.0))) - 0.5) * 0.7;
       // rings when the éclat is touched
       float ring = ringAt(q, uRip, uTime) + ringAt(q, uRip1, uTime) + ringAt(q, uRip2, uTime);
-      vec2 off = g * 0.003 * mix(0.35, 1.0, smoothstep(0.0, 0.35, min(min(vW.x - (${POOL[0].toFixed(2)}), ${POOL[1].toFixed(2)} - vW.x), min(vW.z - (${POOL[2].toFixed(2)}), ${POOL[3].toFixed(2)} - vW.z)))) + normalize(q - uRip.xy + 1e-4) * ring * 0.025;
+      vec2 shore = min(q - vec2(${POOL[0].toFixed(2)}, ${POOL[2].toFixed(2)}), vec2(${POOL[1].toFixed(2)}, ${POOL[3].toFixed(2)}) - q);
+      float edge = smoothstep(0.0, 0.3, min(shore.x, shore.y));
+      // Long, shallow wavelets gently shift the reflected pinpoints between the shorter ripples.
+      float swell = sin(q.y * 2.1 + q.x * .65 - uTime * .65);
+      vec2 drift = vec2(.0005 * sin(q.x * 1.8 + uTime * .4), .0016 * swell);
+      vec2 off = (g * .003 + drift * uShimmer) * mix(.35, 1., edge)
+               + normalize(q - uRip.xy + 1e-4) * ring * .025;
       vec3 V = normalize(cameraPosition - vW);
       float F = 0.03 + 0.97 * pow(1.0 - max(V.y, 0.0), 5.0);
-      vec3 refl = texture2D(tDiffuse, uv + off).rgb;   /* a touch of blur: the water is not a perfect mirror */
-      float ex = min(vW.x - ${POOL[0].toFixed(2)}, ${POOL[1].toFixed(2)} - vW.x), ez = min(vW.z - (${POOL[2].toFixed(2)}), ${POOL[3].toFixed(2)} - vW.z);
-      float edge = smoothstep(0.0, 0.3, min(ex, ez));
+      vec3 refl = texture2D(tDiffuse, uv + off).rgb;
       vec3 S = uSP - vW;
       vec3 deep = vec3(0.025, 0.016, 0.049) + uSC * 0.006 / (1.0 + dot(S, S) * 0.08);
       refl = pow(refl, vec3(1.3)) * 1.0; refl *= 1.0 - mix(0.62, 0.36, 1.0 - smoothstep(-13.0, -2.0, vW.z)) * smoothstep(0.05, 0.3, refl.r - refl.b);   /* warm bands: kept near the far rim */   /* warm streaks calmer */ refl *= 1.0 - 0.5 * smoothstep(0.15, 0.5, min(refl.r, min(refl.g, refl.b)));   /* the stone's reflection stays a dimmed, faceted copy */   /* only white things (the stone) stay bright in the water */ refl = mix(refl, vec3(dot(refl, vec3(0.3, 0.5, 0.2))) * vec3(0.72, 0.64, 1.0), 0.12);   // deep indigo water: reflections cooled toward violet
@@ -453,6 +465,7 @@ const waterShader = {
 const water = new Reflector(new THREE.PlaneGeometry(POOL[1] - POOL[0], POOL[3] - POOL[2]), { shader:waterShader, textureWidth:1024, textureHeight:1024, clipBias:0.002 });
 water.rotation.x = -Math.PI / 2; water.position.set((POOL[0] + POOL[1]) / 2, WATER_Y, (POOL[2] + POOL[3]) / 2);
 Object.keys(lightU).forEach(k => water.material.uniforms[k] = lightU[k]);
+water.material.uniforms.uShimmer = shimmerStrength;
 water.material.transparent = true; water.renderOrder = 5;
 scene.add(water);
 
