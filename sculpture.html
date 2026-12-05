@@ -647,10 +647,57 @@ function placeCamera() {
   camera.position.set(Math.sin(rig.yaw) * d, y, Math.cos(rig.yaw) * d);
   camera.lookAt(rig.target.x, rig.target.y + rig.pitch * .25, rig.target.z);
 }
+
+// The pool opens just below the rotunda ceiling. Descend to the eyes before
+// pulling back into the orbit rig, which also supplies the exact landing pose.
+let arrival = null, cameraProgress = 1, releaseStarted = null;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+scene.fog = new THREE.FogExp2('#354362', 0);
+const face = new THREE.Vector3(.055, PL_TOP + CFG.H * .926, -.045);
+const landingPosition = new THREE.Vector3(), landingRotation = new THREE.Quaternion();
+function placeArrival(){
+  placeCamera();
+  landingPosition.copy(camera.position); landingRotation.copy(camera.quaternion);
+  const descend = THREE.MathUtils.smoothstep(cameraProgress, 0, .49);
+  const settle = THREE.MathUtils.smoothstep(cameraProgress, .50, 1);
+  camera.position.set(face.x - .15 * (1 - descend), THREE.MathUtils.lerp(WALL_H - .28, face.y + .07, descend),
+    face.z + THREE.MathUtils.lerp(.48, .66, descend));
+  camera.lookAt(face);
+  camera.position.lerp(landingPosition, settle);
+  camera.quaternion.slerp(landingRotation, settle);
+}
+
+// A few beads follow the camera through the opening, lit against the dark walls.
+const beadCount = 34;
+const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 8),
+  new THREE.MeshPhysicalMaterial({ color:'#9eb7c7', metalness:.55, roughness:.14,
+    clearcoat:1, transparent:true, opacity:0, depthWrite:false }), beadCount);
+beads.visible = false; beads.frustumCulled = false; scene.add(beads);
+const beadPose = new THREE.Object3D();
+const beadPaths = Array.from({length:beadCount}, (_, i) => {
+  const angle = i * 2.39996, radius = .28 + .6 * ((i * .631) % 1);
+  return { x:Math.cos(angle) * radius, z:Math.sin(angle) * radius + .1,
+    size:.006 + .011 * ((i * .397) % 1), phase:(i * .713) % 1 };
+});
+let beadTime = 0;
+function fallWater(dt){
+  beadTime += dt;
+  beads.material.opacity = .73 * THREE.MathUtils.smoothstep(cameraProgress, .04, .24)
+    * (1 - THREE.MathUtils.smoothstep(cameraProgress, .66, .99));
+  beadPaths.forEach((drop, i) => {
+    const t = (beadTime * .85 + drop.phase) % 1;
+    beadPose.position.set(drop.x + .08 * t, WALL_H - .04 - WALL_H * t * t, drop.z);
+    beadPose.scale.set(drop.size, drop.size * (1.1 + 2.8 * t), drop.size);
+    beadPose.updateMatrix(); beads.setMatrixAt(i, beadPose.matrix);
+  });
+  beads.instanceMatrix.needsUpdate = true;
+}
+reducedMotion.addEventListener('change', () => { dirty = true; });
+
 {
   let down = null; const el = renderer.domElement, hint = document.getElementById('hint');
-  el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: rig.tYaw, p: rig.tPitch }; try { el.setPointerCapture(e.pointerId); } catch (_) {} el.classList.add('drag'); hint.classList.add('out'); });
-  el.addEventListener('pointermove', e => { if (appr.t > 0) return; if (!down) { hoverAt(e.clientX, e.clientY); return; }
+  el.addEventListener('pointerdown', e => { if (cameraProgress < 1 && !reducedMotion.matches) return; down = { x: e.clientX, y: e.clientY, yaw: rig.tYaw, p: rig.tPitch }; try { el.setPointerCapture(e.pointerId); } catch (_) {} el.classList.add('drag'); hint.classList.add('out'); });
+  el.addEventListener('pointermove', e => { if (appr.t > 0 || (cameraProgress < 1 && !reducedMotion.matches)) return; if (!down) { hoverAt(e.clientX, e.clientY); return; }
     rig.tYaw = THREE.MathUtils.clamp(down.yaw - (e.clientX - down.x) / innerWidth * 2.2, -YAW_MAX, YAW_MAX);
     rig.tPitch = THREE.MathUtils.clamp(down.p + (e.clientY - down.y) / innerHeight * .9, -.45, .5); });
   const up = e => { if (down && e && e.type === 'pointerup' && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 7 && appr.t < .5) { const i = pickAt(e.clientX, e.clientY); if (i >= 0 && window.parent !== window) { try { if (window.parent.__scPick) window.parent.__scPick(i); } catch(err){ window.parent.postMessage({ __lum:1, t:'scPick', i:i }, '*'); } } }
@@ -701,6 +748,18 @@ function placeApproach() {
 }
 window.__sc = {
   keys: () => PICK.map(p => p.key),
+  arrive(t) {
+    if (t === arrival) return;
+    if (arrival !== null && t < arrival) {
+      // Retrace smoothly even if the visitor paused long enough for the camera to settle.
+      cameraProgress *= t / arrival;
+      releaseStarted = null;
+    } else {
+      cameraProgress = arrival === null ? t : Math.max(cameraProgress, t);
+      if (t >= .46 && t < 1 && releaseStarted === null) releaseStarted = performance.now();
+    }
+    arrival = t; dirty = true;
+  },
   target(i) { if (i !== appr.i) { appr.i = i; if (appr.from) appr.path = approachPath(i); dirty = true; } },
   approach(t) {
     t = Math.max(0, Math.min(1, t));
@@ -727,8 +786,21 @@ function frame(now = performance.now()) {
   const k = 1 - Math.exp(-dt * 6);
   const moving = Math.abs(rig.tYaw - rig.yaw) + Math.abs(rig.tPitch - rig.pitch) + Math.abs(rig.tDist - rig.dist) > 1e-4;
   rig.yaw += (rig.tYaw - rig.yaw) * k; rig.pitch += (rig.tPitch - rig.pitch) * k; rig.dist += (rig.tDist - rig.dist) * k;
-  if (!moving && !dirty) return;   // a still picture costs nothing
-  dirty = false; if (appr.t > 0 && appr.path) placeApproach(); else placeCamera();
+  if (releaseStarted !== null && cameraProgress < 1) {
+    // Hold at eye level for a beat, then finish the pullback even when scrolling stops.
+    const release = THREE.MathUtils.smoothstep((now - releaseStarted) / 1000, .7, 3.2);
+    cameraProgress = Math.max(cameraProgress, .49 + .51 * release);
+    dirty = true;
+  }
+  const falling = cameraProgress < 1 && !reducedMotion.matches && !window.__paused;
+  if (!moving && !dirty && !falling) return;   // a still picture costs nothing
+  dirty = false;
+  scene.fog.density = falling ? .55 * (1 - THREE.MathUtils.smoothstep(cameraProgress, .12, .56)) : 0;
+  beads.visible = falling && cameraProgress > .04 && cameraProgress < .99;
+  if (beads.visible) fallWater(dt);
+  if (appr.t > 0 && appr.path) placeApproach();
+  else if (falling) placeArrival();
+  else placeCamera();
   renderer.render(scene, camera);
 }
 function loop(now) { requestAnimationFrame(loop); frame(now); }

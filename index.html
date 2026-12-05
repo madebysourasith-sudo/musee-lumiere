@@ -471,7 +471,7 @@ html.framed .expo-bar{right:calc(var(--gut) + 150px)}
     <span id="inside-hall" tabindex="-1" aria-label="Inside the Hall"></span>
     <div class="stage">
       <div class="room" data-room="hall" data-src="hall-seul-dev.html"><iframe title="The museum hall and its shard of light" tabindex="-1"></iframe></div>
-      <div class="room" data-room="sculpture" data-src="sculpture.html?v=24"><iframe title="The Antiquities Room" tabindex="-1"></iframe></div>
+      <div class="room" data-room="sculpture" data-src="sculpture.html?v=25"><iframe title="The Antiquities Room" tabindex="-1"></iframe></div>
       <div class="room" data-room="galerie" data-src="galerie-dev.html?v=22"><iframe title="The Gallery" tabindex="-1"></iframe></div>
       <div class="black" id="black"></div>
       <canvas id="toile3" class="tl" role="img" aria-label="Harbour at Sunset, on the other side of the painting"></canvas>
@@ -488,8 +488,8 @@ html.framed .expo-bar{right:calc(var(--gut) + 150px)}
           <p class="today" id="today">Open today, 10 am – 6 pm</p>
         </div>
       </div>
-      <div class="cap" inert data-v="560,770"><small>Room 2</small><b>The Antiquities Room</b><span>Six paintings around the goddess. Click one to step inside it.</span></div>
-      <div class="hint" data-v="580,700">Drag to walk around the statue</div>
+      <div class="cap" inert data-v="602,770"><small>Room 2</small><b>The Antiquities Room</b><span>Six paintings around the goddess. Click one to step inside it.</span></div>
+      <div class="hint" data-v="615,700">Drag to walk around the statue</div>
       <div class="cap top" inert data-v="846,905" id="capToile"><small>The painting</small><b class="nm">Venus and Cupid</b><span>Keep scrolling: it gives way.</span></div>
       <div class="cap" inert data-v="1215,1330"><small>Room 3</small><b>The Gallery</b><span>Scroll to walk on. Drag to look around, all the way up to the skylight.</span></div>
       <div class="hint" data-v="1215,1560">Drag to look around</div>
@@ -811,7 +811,8 @@ function remoteWin(r){
   const post = m => { try { r.ifr.contentWindow.postMessage(Object.assign({ __lum:1 }, m), '*'); } catch(e){} };
   addEventListener('message', e => { const d = e.data; if (e.source !== r.ifr.contentWindow || !d || d.__lum !== 1) return;
     if (d.t === 'state') Object.assign(st, d); else if (d.t === 'scHover' && window.__scHover) window.__scHover(d.i); else if (d.t === 'scPick' && window.__scPick) window.__scPick(d.i); });
-  const sc = { target:i => { if (last.tg !== i){ last.tg = i; post({ t:'call', path:'__sc.target', args:[i] }); } },
+  const sc = { arrive:p => { p = Math.round(p * 1000) / 1000; if (last.entry !== p){ last.entry = p; post({ t:'call', path:'__sc.arrive', args:[p] }); } },
+               target:i => { if (last.tg !== i){ last.tg = i; post({ t:'call', path:'__sc.target', args:[i] }); } },
                approach:p => { p = Math.round(p * 1000) / 1000; if (last.ap !== p){ last.ap = p; post({ t:'call', path:'__sc.approach', args:[p] }); } } };
   const base = { __remote:true, post, document:{ documentElement:{ get scrollHeight(){ return st.sh; } } },
     get innerHeight(){ return st.ih; }, get __ready(){ return st.ready; }, get __sc(){ return st.sc ? sc : null; }, scrollTo:(x, y) => post({ t:'scroll', y }) };
@@ -837,7 +838,7 @@ setTimeout(() => load(room('sculpture')), 2500);   // the Salle des Antiques loa
 setTimeout(() => load(room('galerie')), 7000);     // and the gallery behind that
 
 /* ---------- the hero's path, in vh of scroll ----------
-   hall walk 0–500 (the hall's own veil is black by 500) · the antiques fade in 520–575 · look round, click a painting · 700–800 the camera
+   hall walk into the water · dissolve into the rotunda 432–479 · descend to the face and settle by 600 · look round, click a painting · 700–800 the camera
    goes round the statue to the chosen painting · dip to black 785–838 · the painting alone on its wall: walk up, blow, tear, through
    (toile U0 = (v − 840) / 1150) · the gallery behind the hole, walked 1139–1600 · limewash 1600–1650 */
 const V_TOILE = 840, K_TOILE = 1150, V_GAL = 1139, V_GAL_END = 1600, V_PICK = 1150;
@@ -854,7 +855,7 @@ function choose(i){ chosen = i; const S = sc(); if (S) S.target(i); if (window._
 window.__scHover = i => hero.stage.classList.toggle('can-pick', i >= 0);
 // a click on a painting: it becomes the one, and the page scrolls on by itself, round the statue, up to it and through it
 let auto = null;
-window.__scPick = i => { const v = vOf(-hero.el.getBoundingClientRect().top / Math.max(1, heroScroll())); if (v < 540 || v > 760) return;
+window.__scPick = i => { const v = vOf(-hero.el.getBoundingClientRect().top / Math.max(1, heroScroll())); if (v < 509 || v > 760) return;
   choose(i); autoTo(); };
 // the walk after a click, in stages: round the statue to the painting (stops as the light goes), the painting alone on its wall
 // (a breath, the name rises), then up to it, the blow, the tear and through — each stage eased, never rushed
@@ -875,22 +876,25 @@ function autoTo(){
 let toileShown = false;
 function heroTick(u, onScreen){
   const v = vOf(u), S = sc(), H = room('hall'), C = room('sculpture'), G = room('galerie');
-  const vis = { hall:onScreen && v < 540, sculpture:onScreen && v > 500 && v < 840, galerie:onScreen && v > 810 && v < 1712 };
+  const arrival = clamp((v - 432) / 168, 0, 1);
+  const reveal = S ? sm((v - 432) / 47) : 0;
+  C.el.style.opacity = reveal.toFixed(3);
+  const vis = { hall:onScreen && v < 540 && reveal < 1, sculpture:onScreen && v >= 432 && v < 840, galerie:onScreen && v > 810 && v < 1712 };
   for (const m of hero.rooms){ m.el.style.visibility = vis[m.key] ? 'visible' : 'hidden'; m.active = vis[m.key]; if (m.win) m.win.__paused = !vis[m.key]; }
   if (H.win && H.win.__ready && !H.el.classList.contains('ready')){
     H.el.classList.add('ready');
     enterHall.href = '#inside-hall';
   }
   hero.stage.classList.toggle('shade', v > 540);   // a soft ground under our captions once the hall (which has its own) is behind
-  hero.ptr = v < 520 ? H : v < 840 ? C : v > V_GAL - 20 && v < V_DIVE ? G : null;
+  hero.ptr = v < 432 ? H : v < 840 ? C : v > V_GAL - 20 && v < V_DIVE ? G : null;
   // the hall: its own walk, ending under the water in its own black veil
   if (H.loaded && vis.hall){ try { const top = WALK.hall(H.win, clamp(v / 500, 0, 1)); if (Math.abs(top - H.lastTop) > 0.5){ H.win.scrollTo(0, top); H.lastTop = top; } } catch(e){} }
   // the Salle des Antiques: free to look round until 700, then the camera goes to the chosen painting
   if (v > 760) passed = true; if (v < 650 && passed){ chosen = -1; passed = false; }   // came back into the room: choose again
   if (v >= 690 && chosen < 0) choose(2);           // scrolled on without choosing: Vénus et l'Amour, beside the statue
-  if (S){ if (chosen >= 0) S.target(chosen); S.approach(clamp((v - 700) / 100, 0, 1)); }
-  // black over the hand-over from the hall (held until the antiques are ready), and the dip to the painting's wall
-  const b1 = v < 520 ? sm((v - 470) / 30) : (S ? 1 - sm((v - 522) / 52) : 1), b2 = sm((v - 785) / 26) * (1 - sm((v - 814) / 26));
+  if (S){ S.arrive(arrival); if (chosen >= 0) S.target(chosen); S.approach(clamp((v - 700) / 100, 0, 1)); }
+  // Crossfade from the water directly onto the marble. Hold the veil only while the room loads.
+  const b1 = S ? 0 : sm((v - 470) / 30), b2 = sm((v - 785) / 26) * (1 - sm((v - 814) / 26));
   black.style.opacity = (v > 840 ? 0 : Math.max(v < 700 ? b1 : 0, b2)).toFixed(3);
   // the painting on its wall
   const U0 = v >= 812 ? (v - V_TOILE) / K_TOILE : -1;
@@ -908,7 +912,7 @@ function heroTick(u, onScreen){
   tl3.style.transform = `scale(${(1 + 0.2 * sm((U2 - 0.16) / 0.13) * (1 - sm((U2 - 0.3) / 0.1))).toFixed(4)})`;
   if (T2 && T2.__toile) T2.__toile(U2);
   if (T3 && T3.__toile) T3.__toile(U3);
-  nav.classList.toggle('away', onScreen && ((v > 800 && v < 1180) || (v > 1690 && v < 2100)));   // the painting owns the screen
+  nav.classList.toggle('away', onScreen && ((v > 432 && v < 585) || (v > 800 && v < 1180) || (v > 1690 && v < 2100)));   // the painting owns the screen
   return v;
 }
 

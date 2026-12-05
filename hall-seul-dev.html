@@ -317,6 +317,7 @@ function mergeGeos(gs){
 }
 
 /* ---------- a midnight-blue barrel vault, set with stars ---------- */
+let vaultReflection;
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const shimmerStrength = { value:motionPreference.matches ? 0 : 1 };
 motionPreference.addEventListener('change', e => { shimmerStrength.value = e.matches ? 0 : 1; });
@@ -342,6 +343,28 @@ motionPreference.addEventListener('change', e => { shimmerStrength.value = e.mat
     sizes.push(.3 + 1.7 * Math.pow(random(), 4));
     tints.push(random());
   }
+  // Bake the real vault directions as seen from the diamond. Its polished faces sample
+  // this map at their reflected viewing angle, so the glints travel when the stone turns.
+  const sky = document.createElement('canvas');
+  sky.width = 1536; sky.height = 768;
+  const ink = sky.getContext('2d');
+  const ray = new THREE.Vector3();
+  for (let i = 0; i < sizes.length; i++){
+    ray.fromArray(positions, 3 * i).sub(SHARD).normalize();
+    const x = (.5 + Math.atan2(ray.z, ray.x) / (2 * Math.PI)) * sky.width;
+    const y = Math.acos(ray.y) / Math.PI * sky.height;
+    const r = .68 + sizes[i] * .88;
+    const glow = ink.createRadialGradient(x, y, 0, x, y, r);
+    // Store the tint and the two phases of the ceiling shader. Alpha carries the falloff.
+    const phase = positions[3 * i] * 3.71 + positions[3 * i + 2] * 2.53;
+    const cycle = a => Math.round(255 * THREE.MathUtils.euclideanModulo(a / (2 * Math.PI), 1));
+    glow.addColorStop(0, `rgb(${Math.round(255 * tints[i])},${cycle(phase)},${cycle(phase * 1.6)})`);
+    glow.addColorStop(1, 'transparent');
+    ink.fillStyle = glow; ink.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  vaultReflection = new THREE.CanvasTexture(sky);
+  vaultReflection.wrapS = THREE.RepeatWrapping;
+  vaultReflection.premultiplyAlpha = true;
   const stars = new THREE.BufferGeometry();
   stars.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   stars.setAttribute('size', new THREE.Float32BufferAttribute(sizes, 1));
@@ -675,8 +698,8 @@ const auraMat = new THREE.ShaderMaterial({
     void main(){
       float r = aOrb.x, a0 = aOrb.y, y0 = aOrb.z, sd = aOrb.w, kind = aPar.x, spd = aPar.z;
       float H = 7.0;
-      float y = mod(y0 + uTime * (0.07 + spd * 0.12), H) - H * 0.5;          // rising, wrapping
-      float ang = a0 + uTime * (0.05 + spd * 0.09) / (0.6 + r * 0.5) + uSwirl / (0.5 + r * 0.6);
+      float y = mod(y0 + uTime * (0.14 + spd * 0.18), H) - H * 0.5;          // rising, wrapping
+      float ang = a0 + uTime * (0.10 + spd * 0.16) / (0.6 + r * 0.5) + uSwirl / (0.5 + r * 0.6);
       float rr = r * (1.0 + uBurst * (0.7 + sd)) + 0.08 * sin(uTime * 0.7 + sd * 30.0);
       vec3 p = vec3(cos(ang) * rr, y, sin(ang) * rr * 0.75);
       // the shard is narrow at the bottom: motes hug it there
@@ -690,13 +713,13 @@ const auraMat = new THREE.ShaderMaterial({
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       float ps = aPar.y * uPix * 1.05 / -mv.z; gl_PointSize = max(ps, 2.5);
       gl_Position = projectionMatrix * mv;
-      float ends = smoothstep(H * 0.5, H * 0.5 - 0.9, abs(y));
+      float ends = 1.0 - smoothstep(H * 0.5 - 0.9, H * 0.5, abs(y));
       float tw = 0.55 + 0.45 * sin(uTime * (0.6 + spd) + sd * 50.0);
       vCol = aCol * (1.0 + uBurst * 0.25);
-      vA = (kind > 0.5 ? life * 0.08 : ends * 0.07) * tw * uFade * min(1.0, ps * ps / 6.25);
+      vA = (kind > 0.5 ? life : ends) * mix(.035, .56, pow(sd, 8.)) * tw * uFade * min(1.0, ps * ps / 6.25);
     }`,
   fragmentShader:`varying vec3 vCol; varying float vA;
-    void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d); if (r > 0.25) discard; float a = (exp(-r * 22.0) + exp(-r * 6.0) * 0.25) * vA; gl_FragColor = vec4(vCol * a, a); }`,
+    void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d); if (r > 0.25) discard; float a = (exp(-r * 22.0) + exp(-r * 6.0) * 0.25) * vA; gl_FragColor = vec4(vCol, a); }`,
   transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
 });
 const aura = new THREE.Points(ag, auraMat); aura.frustumCulled = false; aura.scale.setScalar(SHARD_S * 0.95); shardG.add(aura);
@@ -755,7 +778,7 @@ const LTS = [[new THREE.Vector3(-4.2, 8.2, -3.0), '#fff1e0', 1.0], [new THREE.Ve
   [new THREE.Vector3(-6, 1.2, -9), '#ffb066', 0.85], [new THREE.Vector3(6, 1.2, -8), '#ffb066', 0.85], [new THREE.Vector3(1.5, 3.0, 4.0), '#ffe6cc', 0.7], [new THREE.Vector3(-2, -3, -9), '#8f74ff', 0.5],
   ...NICHES.map(n => [n.c.clone().setY(1.1), '#ffdcb8', 0.5])];   // every lamp in the niches is a point the facets can flash
 const diaU = {
-  uEnv:{ value:null }, uHas:{ value:0 }, uEnvK:{ value:0.35 }, uPl:{ value:PLANES }, uCamL:{ value:new THREE.Vector3() }, uRot:{ value:new THREE.Matrix3() },
+  uVault:{ value:vaultReflection }, uTime:lightU.uTime, uShimmer:shimmerStrength, uEnv:{ value:null }, uHas:{ value:0 }, uEnvK:{ value:0.35 }, uPl:{ value:PLANES }, uCamL:{ value:new THREE.Vector3() }, uRot:{ value:new THREE.Matrix3() },
   uLd:{ value:LTS.map(([q]) => q.clone().sub(SHARD).normalize()) }, uLc:{ value:LTS.map(([, c, k]) => new THREE.Color(c).multiplyScalar(k)) },
   uGleam:{ value:0 }, uSpark:{ value:1 }, uOut:{ value:1 }, uNear:{ value:0 }, uNb:{ value:5 }, uAbs:{ value:new THREE.Vector3(0.018, 0.026, 0.008) }, uSS:{ value:1 },
 };
@@ -768,7 +791,7 @@ const crystalMat = new THREE.ShaderMaterial({
     }`,
   fragmentShader:`#define NPL ${PLANES.length}
     #define NLT ${LTS.length}
-    uniform samplerCube uEnv; uniform vec4 uPl[NPL]; uniform vec3 uCamL, uAbs; uniform mat3 uRot; uniform vec3 uLd[NLT], uLc[NLT];
+    uniform sampler2D uVault; uniform float uTime, uShimmer; uniform samplerCube uEnv; uniform vec4 uPl[NPL]; uniform vec3 uCamL, uAbs; uniform mat3 uRot; uniform vec3 uLd[NLT], uLc[NLT];
     uniform float uEnvK, uHas, uGleam, uNb, uSS, uSpark, uOut, uNear;
     varying vec3 vL, vN, vC;
     #include <fog_pars_fragment>
@@ -830,6 +853,15 @@ const crystalMat = new THREE.ShaderMaterial({
       { float hi = smoothstep(1.0, 2.3, vL.y) * (1.0 - uNear); col = mix(col, col * 0.7 + vec3(0.075, 0.068, 0.074), hi * 0.4); }   /* the crown reads softly frosted */
       col *= mix(vec3(1.0), vec3(0.95, 0.9, 1.1), 0.5 * (1.0 - uNear));   /* the violet room shows faintly through it */
       col = mix(col, col * 0.78 + 0.03, 1.0 - uSpark);   // falling past the eye: the black/white pattern softens, nothing strobes
+      vec3 reflected = normalize(uRot * reflect(normalize(vL - uCamL), n));
+      vec2 skyUV = vec2(.5 + atan(reflected.z, reflected.x) / 6.2831853,
+                        .5 + asin(clamp(reflected.y, -1., 1.)) / 3.1415927);
+      vec4 star = texture2D(uVault, skyUV);
+      vec3 source = star.rgb / max(star.a, .001);
+      float pulse = sin(uTime * mix(.48, .94, source.r) + source.g * 6.2831853);
+      float drift = sin(uTime * .35 + source.b * 6.2831853);
+      vec3 starColor = mix(vec3(.61,.72,1.), vec3(1.,.79,.46), source.r);
+      col += starColor * star.a * uSpark * (.92 + uShimmer * (.28 * pulse + .10 * drift));
       gl_FragColor = vec4(col * uOut, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -1126,6 +1158,8 @@ let last = performance.now(), time = 0, lastFrame = 0;
 function update(dt){
   time += dt; lightU.uTime.value = time; pMat.uniforms.uTime.value = time;
   p += (pT - p) * (1 - Math.exp(-dt * 2.0));
+  // At the waterline the host is already blending into the rotunda. Match its scroll clock.
+  if (window.__noNav) p = lerp(p, pT, SS(pT, .71, .85));
   const k = 1 - SS(p, 0.7, 0.95);
   mxs += (mx * k - mxs) * (1 - Math.exp(-dt * 2)); mys += (my * k - mys) * (1 - Math.exp(-dt * 2));
   const c = camAt(p);
@@ -1155,7 +1189,7 @@ function update(dt){
   crystal.updateWorldMatrix(true, false); diaU.uRot.value.setFromMatrix4(crystal.matrixWorld).multiplyScalar(1 / SHARD_S);
   // aura: the hand's swirl carries on and settles, a tap scatters the motes and they gather back
   if (!dragging) swirlV *= Math.exp(-dt * 0.9); swirl += swirlV * dt; burst *= Math.exp(-dt * 1.4);
-  auraMat.uniforms.uTime.value = time; auraMat.uniforms.uSwirl.value = swirl; auraMat.uniforms.uBurst.value = burst;
+  auraMat.uniforms.uTime.value = motionPreference.matches ? 0 : time; auraMat.uniforms.uSwirl.value = swirl; auraMat.uniforms.uBurst.value = burst;
   auraMat.uniforms.uFade.value = 1 - SS(open, 0.2, 0.75); 
   pulse = Math.max(0, pulse - dt * 0.7); pMat.uniforms.uPulse.value = pulse; diaU.uGleam.value = pulse * pulse; starMat.uniforms.uK.value = (1 - SS(open, 0.08, 0.3)) * (0.25 + 0.3 * pulse); starMat.uniforms.uDpr.value = DPR; diaU.uSpark.value = 1 - SS(open, 0.1, 0.36);   // falling fast past the eye: no glints, so nothing strobes
   // the side porticos draw back and their lights travel toward the door
