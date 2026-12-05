@@ -42,6 +42,7 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
+import { createRisingBubbles } from './rising-bubbles.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
@@ -692,6 +693,53 @@ function fallWater(dt){
   });
   beads.instanceMatrix.needsUpdate = true;
 }
+const rotundaAir = createRisingBubbles();
+rotundaAir.mesh.position.set(face.x, face.y - .27, face.z + .05);
+scene.add(rotundaAir.mesh);
+
+// Control points sampled on the marble in GLTF model space, from temple to
+// jaw and down the other cheek. They follow the model's fitted scale and yaw.
+const cheekRuns = [
+  [[.00186,.41042,-.05356],[.00482,.40473,-.05195],[.00708,.40025,-.04974],
+   [.00680,.39398,-.04982],[.00681,.38846,-.04848],[.00608,.38278,-.04721],
+   [.00451,.37689,-.04667],[.00374,.37041,-.04470],[.00279,.36450,-.04269],[.00292,.35891,-.03857]],
+  [[-.00355,.40719,.00194],[-.00434,.40244,.00230],[-.00273,.39809,.00161],
+   [.00034,.39362,.00005],[.00194,.38885,-.00152]],
+];
+const faceDrops = new THREE.Group();
+faceDrops.name = 'Water on the marble';
+faceDrops.visible = false;
+scene.add(faceDrops);
+const runs = [];
+const trailSegments = 32, trailSides = 5;
+function prepareFaceDrops(model){
+  const bead = new THREE.SphereGeometry(1, 16, 12);
+  cheekRuns.forEach((points, i) => {
+    const path = new THREE.CatmullRomCurve3(points.map(p => model.localToWorld(new THREE.Vector3(...p))));
+    const radius = i ? .0038 : .0048;
+    const water = new THREE.MeshPhysicalMaterial({ color:'#b3c6cb', metalness:.21,
+      roughness:.10, clearcoat:1, envMapIntensity:1.4, transparent:true, depthWrite:false });
+    const drop = new THREE.Mesh(bead, water);
+    drop.scale.set(radius, radius * 1.45, radius * .8);
+    const film = new THREE.MeshPhysicalMaterial({color:'#a3aeaf',roughness:.17,clearcoat:1,transparent:true,depthWrite:false});
+    const trail = new THREE.Mesh(new THREE.TubeGeometry(path, trailSegments, radius * .28, trailSides, false), film);
+    faceDrops.add(trail, drop);
+    runs.push({path, trail, drop, start:.48 + i * .055, end:.84 + i * .055});
+  });
+}
+function slideFaceDrops(){
+  for (const {path, trail, drop, start, end} of runs){
+    const t = THREE.MathUtils.smoothstep(cameraProgress, start, end);
+    const wet = THREE.MathUtils.smoothstep(cameraProgress, start, start + .035)
+      * (1 - THREE.MathUtils.smoothstep(cameraProgress, end - .025, end + .03));
+    path.getPointAt(t, drop.position);
+    drop.material.opacity = wet * .85;
+    trail.material.opacity = wet * .31;
+    const first = Math.floor(Math.max(0, t - .33) * trailSegments);
+    const last = Math.floor(t * trailSegments);
+    trail.geometry.setDrawRange(first * trailSides * 6, (last - first) * trailSides * 6);
+  }
+}
 reducedMotion.addEventListener('change', () => { dirty = true; });
 
 {
@@ -798,6 +846,9 @@ function frame(now = performance.now()) {
   scene.fog.density = falling ? .55 * (1 - THREE.MathUtils.smoothstep(cameraProgress, .12, .56)) : 0;
   beads.visible = falling && cameraProgress > .04 && cameraProgress < .99;
   if (beads.visible) fallWater(dt);
+  rotundaAir.update(now / 1000, falling ? 1 - THREE.MathUtils.smoothstep(cameraProgress, .33, .56) : 0);
+  faceDrops.visible = falling && cameraProgress > .48 && cameraProgress < .93;
+  if (faceDrops.visible) slideFaceDrops();
   if (appr.t > 0 && appr.path) placeApproach();
   else if (falling) placeArrival();
   else placeCamera();
@@ -822,6 +873,7 @@ addEventListener('resize', fitView);
   buildPlinths();
   buildLights();
   await buildSculptures();
+  prepareFaceDrops(SC.statue.children[0]);
   if (Q.has('cam')) { const [y, p, d] = Q.get('cam').split(',').map(Number); rig.yaw = rig.tYaw = y; rig.pitch = rig.tPitch = p; rig.dist = rig.tDist = d; }
   fitView(); placeCamera();
   bakeEnvironment();

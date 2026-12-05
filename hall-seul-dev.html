@@ -62,6 +62,7 @@ canvas#gl{position:fixed;inset:0;display:block;z-index:0}
 }}</script>
 <script type="module">
 import * as THREE from 'three';
+import { createRisingBubbles } from './rising-bubbles.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -982,6 +983,10 @@ const underMat = new THREE.ShaderMaterial({
     }`,
   transparent:true, depthTest:false, depthWrite:false, toneMapped:false,
 });
+const basinAir = createRisingBubbles();
+basinAir.mesh.position.set(SHARD.x, WATER_Y - 6.6, SHARD.z);
+basinAir.mesh.scale.setScalar(3);
+scene.add(basinAir.mesh);
 const underQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), underMat); underQuad.frustumCulled = false; underQuad.renderOrder = 999; underQuad.visible = false; scene.add(underQuad);
 
 /* ---------- the splash, as water does it: a crown sheet, flying drops, a jet when it closes, foam ---------- */
@@ -1207,6 +1212,7 @@ function update(dt){
   lightU.uDC.value.set(0, 0, 0);
   // under the surface: another dimension
   const under = 1 - SS(camera.position.y, WATER_Y - 0.3, WATER_Y + 0.3);
+  basinAir.update(time, motionPreference.matches ? 0 : under * (1 - SS(p, .93, .985)));
   underMat.uniforms.uUnder.value = under; underMat.uniforms.uT.value = time; underMat.uniforms.uDim.value = SS(p, 0.945, 0.992); underQuad.visible = under > 0.001;
   const uw = 1 - SS(camera.position.y, WATER_Y - 0.35, WATER_Y + 0.05);
   scene.fog.color.copy(FOG).lerp(UWFOG, uw); scene.fog.density = lerp(FOG_D, 0.075, uw); scene.background = scene.fog.color;
