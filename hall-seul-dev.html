@@ -197,7 +197,7 @@ function plaster(albedo, scale = 1.6, stone = false){
   });
 }
 const UWFOG = new THREE.Color('#150d2c');
-const wallMat = plaster('#8c7e79', 0.9, true), backMat = plaster('#c99c66', 2.2), rimMat = plaster('#3c3846', 5.0), ceilMat = plaster('#57465f', 0.6);
+const wallMat = plaster('#8c7e79', 0.9, true), backMat = plaster('#c99c66', 2.2), rimMat = plaster('#3c3846', 5.0), ceilMat = plaster('#484569', 0.6);
 const trimMat = plaster('#9a8b84', 3.0), copeMat = plaster('#f4ebe6', 4.0, true);
 const corniceMat = plaster('#8a7a73', 3.0);
 const PLASTERS = [wallMat, backMat, rimMat, ceilMat, trimMat, copeMat, corniceMat]; backMat.uniforms.uWash.value = 1; rimMat.uniforms.uWash.value = -1; copeMat.uniforms.uWash.value = -2; wallMat.uniforms.uWash.value = 2; trimMat.uniforms.uWash.value = 3;
@@ -235,7 +235,6 @@ function mergeGeos(gs){
   const bb = new THREE.Mesh(B.backs, backMat); bb.position.z = ZB - ND + 0.002; scene.add(bb);
   // front wall (behind the visitor) and ceiling
   const fw = new THREE.Mesh(new THREE.PlaneGeometry(2 * (HW + SLIDE) + 2, HH), wallMat); fw.rotation.y = Math.PI; fw.position.set(0, HH / 2, ZF); scene.add(fw);
-  const cl = new THREE.Mesh(new THREE.PlaneGeometry(2 * (HW + SLIDE) + 2, ZF - ZB + 2), ceilMat); cl.rotation.x = Math.PI / 2; cl.position.set(0, HH, (ZF + ZB) / 2); scene.add(cl);
   // a cornice line high on the walls catches a little light
   [-1, 1].forEach(s => { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, ZF - ZB, 24), corniceMat); c.rotation.x = Math.PI / 2; c.position.set(s * (HW - 0.1), NH + NW + 1.2, (ZF + ZB) / 2); scene.add(c); SLIDERS.push([c, s]);
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, ZF - ZB), trimMat); f.position.set(s * (HW - 0.06), NH + NW + 1.03, (ZF + ZB) / 2); scene.add(f); SLIDERS.push([f, s]); });
@@ -271,6 +270,105 @@ function mergeGeos(gs){
   [[x0, (z0 + z1) / 2, 0, z1 - z0, Math.PI / 2], [x1, (z0 + z1) / 2, 0, z1 - z0, -Math.PI / 2], [(x0 + x1) / 2, z0, 0, x1 - x0, 0], [(x0 + x1) / 2, z1, 0, x1 - x0, Math.PI]]
     .forEach(([x, z, _, w, ry]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, dW), rimMat); m.rotation.y = ry; m.position.set(x, -dW / 2, z); scene.add(m); });
   const bot = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), rimMat); bot.rotation.x = -Math.PI / 2; bot.position.set((x0 + x1) / 2, -dW, (z0 + z1) / 2); scene.add(bot);
+}
+
+/* ---------- a freestanding portico over the pool ---------- */
+{
+  const radius = 3.1, spring = 4.9, width = .32, depth = .48;
+  const masonry = [], gilding = [];
+  const gold = new THREE.MeshBasicMaterial({ color:'#af8759', fog:true });
+  const stone = plaster('#c8b3a4', 2.4);
+  PLASTERS.push(stone);
+
+  // Four tapered, fluted shafts. The bases and imposts follow the same axis as the arch ribs.
+  for (const side of [-1, 1]) for (const end of [-1, 1]){
+    const x = SHARD.x + side * radius, z = SHARD.z + end * radius;
+    const add = (geometry, y) => masonry.push(geometry.translate(x, y, z));
+    add(new THREE.BoxGeometry(.9, .16, .9), .08);
+    add(new THREE.CylinderGeometry(.37, .44, .22, 40), .27);
+    const shaft = new THREE.CylinderGeometry(.245, .315, spring - .89, 128);
+    const pos = shaft.attributes.position;
+    for (let i = 0; i < pos.count; i++){
+      const px = pos.getX(i), pz = pos.getZ(i);
+      const flute = 1 - .073 * (1 + Math.cos(16 * Math.atan2(pz, px)));
+      pos.setXYZ(i, px * flute, pos.getY(i), pz * flute);
+    }
+    add(shaft, .38 + (spring - .89) / 2);
+    add(new THREE.CylinderGeometry(.39, .25, .30, 40), spring - .36);
+    add(new THREE.BoxGeometry(.85, .21, .85), spring - .105);
+    gilding.push(new THREE.CylinderGeometry(.3, .3, .036, 48).translate(x, spring - .47, z));
+  }
+
+  const profile = new THREE.Shape();
+  profile.absarc(0, 0, radius - width / 2, 0, Math.PI, false);
+  profile.absarc(0, 0, radius + width / 2, Math.PI, 0, true);
+  profile.closePath();
+  for (const side of [-1, 1]) for (const crosswise of [true, false]){
+    const x = SHARD.x + (crosswise ? 0 : side * radius);
+    const z = SHARD.z + (crosswise ? side * radius : 0);
+    const arch = new THREE.ExtrudeGeometry(profile, { depth, curveSegments:40,
+      bevelEnabled:true, bevelThickness:.035, bevelSize:.035, bevelSegments:2 }).translate(0, 0, -depth / 2);
+    const lip = new THREE.TorusGeometry(radius - .04, .022, 8, 80, Math.PI).translate(0, 0, side * (depth / 2 + .035));
+    if (!crosswise){ arch.rotateY(Math.PI / 2); lip.rotateY(Math.PI / 2); }
+    masonry.push(arch.translate(x, spring, z));
+    gilding.push(lip.translate(x, spring, z));
+  }
+  scene.add(new THREE.Mesh(mergeGeos(masonry), stone), new THREE.Mesh(mergeGeos(gilding), gold));
+}
+
+/* ---------- a midnight-blue barrel vault, set with stars ---------- */
+{
+  // The crown meets the old ceiling height, the shoulders spring from the upper cornice.
+  const vaultY = angle => HH - 3.45 * (1 - Math.cos(angle));
+  const vault = new THREE.PlaneGeometry(1, 1, 72, 1);
+  const pos = vault.attributes.position;
+  for (let i = 0; i < pos.count; i++){
+    const angle = pos.getX(i) * Math.PI;
+    pos.setXYZ(i, HW * Math.sin(angle), vaultY(angle), (ZF + ZB) / 2 + pos.getY(i) * (ZF - ZB));
+  }
+  vault.computeVertexNormals();
+  scene.add(new THREE.Mesh(vault, ceilMat));
+
+  // A separate seed keeps the ceiling fixed without changing the cut of the crystal.
+  let starSeed = 128;
+  const random = () => (starSeed = starSeed * 16807 % 2147483647) / 2147483647;
+  const positions = [], sizes = [], tints = [];
+  for (let i = 0; i < 1450; i++){
+    const angle = (random() - .5) * Math.PI;
+    positions.push((HW - .035) * Math.sin(angle), vaultY(angle) - .045, lerp(ZB, ZF, random()));
+    sizes.push(.3 + 1.7 * Math.pow(random(), 4));
+    tints.push(random());
+  }
+  const stars = new THREE.BufferGeometry();
+  stars.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  stars.setAttribute('size', new THREE.Float32BufferAttribute(sizes, 1));
+  stars.setAttribute('tint', new THREE.Float32BufferAttribute(tints, 1));
+  const starlight = new THREE.ShaderMaterial({
+    uniforms:{ pixelScale:{ value:1 } }, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`attribute float size, tint; uniform float pixelScale; varying float vTint, vSize;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position, 1.);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp((.04 + size * .085) * pixelScale * projectionMatrix[1][1] / max(.1, -mv.z), 1.6, 22.);
+        vTint = tint; vSize = size;
+      }`,
+    fragmentShader:`varying float vTint, vSize;
+      void main(){
+        vec2 p = abs(gl_PointCoord - .5) * 2.;
+        float r = length(p);
+        float core = exp(-10. * r * r);
+        float rays = max(0., 1. - p.x - p.y) * exp(-14. * min(p.x, p.y));
+        float light = core + rays * smoothstep(.9, 2., vSize) * .75;
+        vec3 color = mix(vec3(.61,.72,1.), vec3(1.,.79,.46), vTint);
+        gl_FragColor = vec4(color, light * (.42 + .28 * vSize));
+      }`
+  });
+  const lights = new THREE.Points(stars, starlight);
+  lights.onBeforeRender = renderer => {
+    const target = renderer.getRenderTarget();
+    starlight.uniforms.pixelScale.value = (target ? target.height : renderer.domElement.height) * .5;
+  };
+  scene.add(lights);
 }
 
 /* ---------- floor: one mirror; crisp black water in the pool, blurred polished stone around ---------- */
@@ -997,7 +1095,7 @@ const ease = x => x * x * (3 - 2 * x);
 function camAt(t){
   // positions and gaze along the visit
   const a = SS(t, 0.06, 0.46), b = SS(t, 0.42, 0.78), c = SS(t, 0.8, 0.95);
-  const pos = new THREE.Vector3(0, lerp(2.05, 1.72, ease(a)), lerp(7.0, 0.2, ease(a)))
+  const pos = new THREE.Vector3(0, lerp(2.05, 1.72, ease(a)), lerp(7.6, 0.2, ease(a)))
     .lerp(new THREE.Vector3(0, 1.35, -5.0), ease(b))                       // follow the éclat down to the water
     .lerp(new THREE.Vector3(0, -3.6, -8.55), ease(c));                     // through the surface, down the well
   const look = new THREE.Vector3(0, lerp(3.8, 4.5, a), SHARD.z)
@@ -1008,7 +1106,7 @@ function camAt(t){
   const opening = 1 - SS(t, 0.02, 0.27);
   const portrait = camera.aspect < 1;
   look.x -= portrait ? 0 : Math.min(3.8, 2 * camera.aspect) * opening;
-  look.y -= portrait ? 2.9 * opening : 0;
+  look.y += (portrait ? -1.15 : .75) * opening;
   return { pos, look };
 }
 let last = performance.now(), time = 0, lastFrame = 0;
