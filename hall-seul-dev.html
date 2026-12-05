@@ -443,9 +443,9 @@ scene.add(floor);
 
 const WATER_Y = -0.04;   // brim-full: the far lip barely shows
 const waterShader = {
-  uniforms:{ color:{ value:null }, tDiffuse:{ value:null }, textureMatrix:{ value:null }, uShimmer:shimmerStrength, uRip:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip1:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip2:{ value:new THREE.Vector4(0, -9, -100, 0) }, uBeam:{ value:1 }, uSink:{ value:0 }, uClear:{ value:0.92 }, uFoam:{ value:new THREE.Vector4(0, -9, -99, -99) }, ...lightU },
+  uniforms:{ color:{ value:null }, tDiffuse:{ value:null }, textureMatrix:{ value:null }, uShimmer:shimmerStrength, uOpeningWave:{ value:1 }, uRip:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip1:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip2:{ value:new THREE.Vector4(0, -9, -100, 0) }, uBeam:{ value:1 }, uSink:{ value:0 }, uClear:{ value:0.92 }, uFoam:{ value:new THREE.Vector4(0, -9, -99, -99) }, ...lightU },
   vertexShader:floorShader.vertexShader,
-  fragmentShader:`uniform sampler2D tDiffuse; uniform vec4 uRip, uRip1, uRip2; uniform float uBeam, uSink, uClear, uShimmer; uniform vec4 uFoam;
+  fragmentShader:`uniform sampler2D tDiffuse; uniform vec4 uRip, uRip1, uRip2; uniform float uBeam, uSink, uClear, uShimmer, uOpeningWave; uniform vec4 uFoam;
     float ringAt(vec2 q, vec4 R, float t){ float age = t - R.z, d = distance(q, R.xy), front = age * 1.15; return sin((d - front) * 11.0) * exp(-abs(d - front) * 2.2) * exp(-age * 0.55) * step(0.0, age) * R.w; } varying vec4 vUv; varying vec3 vW;
     ${LIGHT_GLSL}
     void main(){
@@ -461,8 +461,16 @@ const waterShader = {
       // Long, shallow wavelets gently shift the reflected pinpoints between the shorter ripples.
       float swell = sin(q.y * 2.1 + q.x * .65 - uTime * .65);
       vec2 drift = vec2(.0005 * sin(q.x * 1.8 + uTime * .4), .0016 * swell);
+      // One illuminated crest spreads out from the point beneath the diamond.
+      vec2 radial = q - uSP.xz;
+      float distanceToStone = length(radial);
+      float radius = mix(.08, 1.9, uOpeningWave);
+      float width = .045 + fwidth(distanceToStone) * .5;
+      float crest = 1. - smoothstep(0., width, abs(distanceToStone + .04 * (h0 - .5) - radius));
+      crest *= smoothstep(0., .12, uOpeningWave) * (1. - smoothstep(.55, 1., uOpeningWave)) * edge;
       vec2 off = (g * .003 + drift * uShimmer) * mix(.35, 1., edge)
-               + normalize(q - uRip.xy + 1e-4) * ring * .025;
+               + normalize(q - uRip.xy + 1e-4) * ring * .025
+               + radial / max(.01, distanceToStone) * crest * .004;
       vec3 V = normalize(cameraPosition - vW);
       float F = 0.03 + 0.97 * pow(1.0 - max(V.y, 0.0), 5.0);
       vec3 refl = texture2D(tDiffuse, uv + off).rgb;
@@ -472,6 +480,7 @@ const waterShader = {
       vec2 bq = q - uSP.xz; float beamPool = exp(-dot(bq, bq) * 0.45) * uBeam;
       vec2 sq = q - uSP.xz; float sunk = uSink * exp(-dot(sq, sq) * 0.6) * (0.8 + 0.2 * sin(uTime * 1.3 + length(sq) * 5.0 + h0 * 6.0));
       vec3 col = deep + (vec3(1.0, 0.6, 0.3) * 0.1 + vec3(0.55, 0.42, 1.0) * 0.07) * sunk + vec3(1.0, 0.9, 0.78) * beamPool * 0.035 + refl * mix(0.45, 0.62, F) * mix(0.88, 1.0, edge) * (1.0 + ring * 0.6);
+      col += mix(vec3(.50, .32, .18), vec3(.36, .30, .57), h0) * crest;
       // foam: white lace where the water was broken, thinning out as it spreads
       { vec2 fq = q - uFoam.xy; float fd = length(fq);
         float e1 = uTime - uFoam.z, e2 = uTime - uFoam.w;
@@ -1160,7 +1169,13 @@ function camAt(t){
   return { pos, look };
 }
 let last = performance.now(), time = 0, lastFrame = 0;
+let openingWaveStart = null;
 function update(dt){
+  if (openingWaveStart === null && window.__ready && (window === window.parent || window.__hallVisible)){
+    openingWaveStart = time;
+  }
+  water.material.uniforms.uOpeningWave.value = openingWaveStart === null || motionPreference.matches || pT > .1
+    ? 1 : THREE.MathUtils.clamp((time - openingWaveStart - .5) / 2.4, 0, 1);
   time += dt; lightU.uTime.value = time; pMat.uniforms.uTime.value = time;
   p += (pT - p) * (1 - Math.exp(-dt * 2.0));
   // At the waterline the host is already blending into the rotunda. Match its scroll clock.

@@ -68,7 +68,7 @@ img{display:block;max-width:100%}
 .cap span{font:400 15px/1.55 var(--sans);opacity:.86}
 .hint{position:absolute;right:var(--gut);bottom:clamp(28px,6vh,56px);color:var(--cream);font:500 13px/1 var(--sans);letter-spacing:.06em;text-shadow:0 1px 14px rgba(0,0,0,.6)}
 /* Opening wall text and the view into the Hall */
-#inside-hall{position:absolute;top:125vh}
+#inside-hall{position:absolute;top:calc(var(--approach-vh) * .29vh)}
 .room[data-room="hall"]{visibility:visible;background:#17101b url("assets/landing/hall-wide.webp") center/cover no-repeat}
 .room[data-room="hall"] iframe{opacity:0;transition:opacity .65s ease}
 .room[data-room="hall"].ready iframe{opacity:1}
@@ -467,7 +467,7 @@ html.framed .expo-bar{right:calc(var(--gut) + 150px)}
 <main id="top">
   <!-- one stage, four rooms: the éclat falls into the pool and we follow it under the water into the Salle des Antiques;
        a click on one of its paintings takes us up to that painting, on its own wall, where a blow tears it open onto the gallery -->
-  <section class="scene" id="hero" data-look data-nowash style="--len:2400vh" aria-label="The Hall, the Antiquities Room, a painting, the Gallery, then one of its paintings opening onto another">
+  <section class="scene" id="hero" data-look data-nowash style="--approach-vh:300;--len:calc((var(--approach-vh) + 1968) * 1vh)" aria-label="The Hall, the Antiquities Room, a painting, the Gallery, then one of its paintings opening onto another">
     <span id="inside-hall" tabindex="-1" aria-label="Inside the Hall"></span>
     <div class="stage">
       <div class="room" data-room="hall" data-src="hall-seul-dev.html"><iframe title="The museum hall and its shard of light" tabindex="-1"></iframe></div>
@@ -481,7 +481,7 @@ html.framed .expo-bar{right:calc(var(--gut) + 150px)}
         <div class="hall-copy">
           <p class="hall-room">Room I · The Hall</p>
           <h1>A museum <em>of light.</em></h1>
-          <a class="hall-enter" href="#salles"><i aria-hidden="true">↓</i>Enter the museum</a>
+          <a class="hall-enter" href="#inside-hall"><i aria-hidden="true">↓</i>Enter the Hall</a>
         </div>
         <div class="hall-bill">
           <a href="#exposition"><small>Now exhibiting</small><strong>Golden Hours</strong><span class="until">Until 1 March 2027</span></a>
@@ -832,12 +832,11 @@ function load(r){
   });
   r.ifr.src = r.src;
 }
-const enterHall = document.querySelector('.hall-enter');
 load(room('hall'));
 setTimeout(() => load(room('sculpture')), 2500);   // the Salle des Antiques loads behind the hall,
 setTimeout(() => load(room('galerie')), 7000);     // and the gallery behind that
 
-/* ---------- the hero's path, in vh of scroll ----------
+/* ---------- the hero's path, in authored scroll units ----------
    hall walk into the water · dissolve into the rotunda 432–479 · descend to the face and settle by 600 · look round, click a painting · 700–800 the camera
    goes round the statue to the chosen painting · dip to black 785–838 · the painting alone on its wall: walk up, blow, tear, through
    (toile U0 = (v − 840) / 1150) · the gallery behind the hole, walked 1139–1600 · limewash 1600–1650 */
@@ -847,7 +846,17 @@ const V_TOILE = 840, K_TOILE = 1150, V_GAL = 1139, V_GAL_END = 1600, V_PICK = 11
    painting (toile3) fills the view · 1950–2150 we step back out of it until it hangs whole on its wall · hold · limewash 2230–2300 */
 const V_DIVE = 1590, V_T2 = 1700, K_T2 = 1000, V_OUT = 1950, K_OUT = 200, V_WASH = 2230, T0T = 0.06;
 const tl2 = document.getElementById('toile2'), tl3 = document.getElementById('toile3');
-const heroScroll = () => hero.el.offsetHeight - innerHeight, vOf = u => u * heroScroll() / innerHeight * 100;
+// Compress the walk to the waterline. From there each authored unit still spans 1vh.
+const approachVh = Number(getComputedStyle(hero.el).getPropertyValue('--approach-vh'));
+const waterline = 432;
+const heroScroll = () => hero.el.offsetHeight - innerHeight;
+function vOf(u){
+  const vh = u * heroScroll() / innerHeight * 100;
+  return vh < approachVh ? vh * waterline / approachVh : waterline + vh - approachVh;
+}
+function scrollVhFor(v){
+  return v < waterline ? v * approachVh / waterline : approachVh + v - waterline;
+}
 let chosen = -1, passed = false;
 const sc = () => { const m = room('sculpture'); return m.loaded && m.win && m.win.__sc && m.win.__ready ? m.win.__sc : null; };
 function choose(i){ chosen = i; const S = sc(); if (S) S.target(i); if (window.__toileSet) window.__toileSet(i);
@@ -866,7 +875,7 @@ function autoTo(){
   let k = 1, t0 = performance.now();
   const step = () => { if (me.cancel) return;
     const [va] = keys[k - 1], [vb, dur] = keys[k], t = Math.min(1, (performance.now() - t0) / dur);
-    scrollTo(0, hero.el.offsetTop + (va + (vb - va) * io(t)) / vOf(1) * heroScroll());
+    scrollTo(0, hero.el.offsetTop + scrollVhFor(va + (vb - va) * io(t)) * innerHeight / 100);
     if (t >= 1){ k++; t0 = performance.now(); if (k >= keys.length){ auto = null; return; } }
     requestAnimationFrame(step); };
   requestAnimationFrame(step);
@@ -883,7 +892,7 @@ function heroTick(u, onScreen){
   for (const m of hero.rooms){ m.el.style.visibility = vis[m.key] ? 'visible' : 'hidden'; m.active = vis[m.key]; if (m.win) m.win.__paused = !vis[m.key]; }
   if (H.win && H.win.__ready && !H.el.classList.contains('ready')){
     H.el.classList.add('ready');
-    enterHall.href = '#inside-hall';
+    H.win.__hallVisible = true;
   }
   hero.stage.classList.toggle('shade', v > 540);   // a soft ground under our captions once the hall (which has its own) is behind
   hero.ptr = v < 432 ? H : v < 840 ? C : v > V_GAL - 20 && v < V_DIVE ? G : null;
