@@ -1,6 +1,6 @@
 # Lumière — Musée des arts (landing page)
 
-Version v26, 5 décembre 2026 : site en anglais, typo Spectral + Hanken Grotesk ; après le port, un mur sombre (exposition en défilement horizontal, lampes de tableau qui s'allument au passage) ; billetterie semaine par semaine, en étapes numérotées.
+Version v26, 5 décembre 2026 : site en anglais, typo Hanken Grotesk ; après le port, un mur sombre (exposition en défilement horizontal, lampes de tableau qui s'allument au passage) ; billetterie semaine par semaine, en étapes numérotées.
 
 ## Lancer en local
 
@@ -14,7 +14,7 @@ python3 -m http.server 8080
 
 Puis ouvrir http://localhost:8080
 
-Une connexion internet est nécessaire : three.js (jsDelivr) et les polices Spectral + Hanken Grotesk (Google Fonts) viennent d'un CDN.
+Une connexion internet est nécessaire : three.js (jsDelivr) et la police Hanken Grotesk (Google Fonts) viennent d'un CDN.
 
 ## Mettre en ligne
 
