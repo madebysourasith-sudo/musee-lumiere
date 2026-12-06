@@ -22,25 +22,25 @@
 <meta name="description" content="Un musée de lumière qui se visite au défilement. Chaque salle cache un éclat.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--fg:#f1ece4;--dim:rgba(241,236,228,.58);--serif:"Newsreader",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;--gut:clamp(18px,3.4vw,48px)}
+:root{--fg:#f1ece4;--dim:rgba(241,236,228,.58);--sans:"Hanken Grotesk",system-ui,sans-serif;--gut:clamp(18px,3.4vw,48px)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#060509;color:var(--fg);-webkit-font-smoothing:antialiased}
 canvas#gl{position:fixed;inset:0;display:block;z-index:0}
 #track{height:620vh}
 .ui{position:fixed;z-index:3;pointer-events:none;text-shadow:0 1px 18px rgba(0,0,0,.6)}
-.mark{top:28px;left:var(--gut);font:400 16px/1 var(--serif);letter-spacing:.32em;text-transform:uppercase}
-.where{top:28px;right:var(--gut);font:400 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(240,229,215,.78)}
+.mark{top:28px;left:var(--gut);font:400 16px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase}
+.where{top:28px;right:var(--gut);font:400 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:rgba(240,229,215,.78)}
 .hero{left:var(--gut);bottom:clamp(30px,7vh,70px);transition:opacity .2s linear}
-.hero h1{font:300 clamp(46px,8.2vw,124px)/.98 var(--serif);letter-spacing:-.02em}
-.hero p{margin-top:22px;font:400 15px/1.6 var(--mono);letter-spacing:.07em;color:rgba(240,229,215,.88)}
-.cue{left:50%;bottom:clamp(26px,5vh,48px);transform:translateX(-50%);display:grid;justify-items:center;gap:12px;font:400 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(240,229,215,.8)}
+.hero h1{font:300 clamp(46px,8.2vw,124px)/.98 var(--sans);letter-spacing:-.02em}
+.hero p{margin-top:22px;font:400 15px/1.6 var(--sans);letter-spacing:.07em;color:rgba(240,229,215,.88)}
+.cue{left:50%;bottom:clamp(26px,5vh,48px);transform:translateX(-50%);display:grid;justify-items:center;gap:12px;font:400 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(240,229,215,.8)}
 .cue i{width:1px;height:44px;background:linear-gradient(rgba(240,229,215,.8),transparent);animation:cue 3s ease-in-out infinite}
 @keyframes cue{0%,100%{opacity:.3;transform:scaleY(.55);transform-origin:top}50%{opacity:1;transform:none}}
 .cap{left:50%;bottom:clamp(40px,11vh,110px);transform:translateX(-50%);width:min(92vw,760px);text-align:center;opacity:0}
-.cap h2{font:300 clamp(28px,3.6vw,52px)/1.1 var(--serif);letter-spacing:-.01em}
-.cap p{margin-top:14px;font:400 11px/1.7 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.cap h2{font:300 clamp(28px,3.6vw,52px)/1.1 var(--sans);letter-spacing:-.01em}
+.cap p{margin-top:14px;font:400 11px/1.7 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 #veil{position:fixed;inset:0;z-index:6;background:#0c0a18;opacity:1;pointer-events:none}
 @media (max-width:767px){.where{display:none}.hero h1{font-size:clamp(40px,12vw,64px)}}
 </style>
@@ -62,9 +62,11 @@ canvas#gl{position:fixed;inset:0;display:block;z-index:0}
 }}</script>
 <script type="module">
 import * as THREE from 'three';
+import { createRisingBubbles } from './rising-bubbles.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -197,7 +199,7 @@ function plaster(albedo, scale = 1.6, stone = false){
   });
 }
 const UWFOG = new THREE.Color('#150d2c');
-const wallMat = plaster('#8c7e79', 0.9, true), backMat = plaster('#c99c66', 2.2), rimMat = plaster('#3c3846', 5.0), ceilMat = plaster('#57465f', 0.6);
+const wallMat = plaster('#8c7e79', 0.9, true), backMat = plaster('#c99c66', 2.2), rimMat = plaster('#3c3846', 5.0), ceilMat = plaster('#484569', 0.6);
 const trimMat = plaster('#9a8b84', 3.0), copeMat = plaster('#f4ebe6', 4.0, true);
 const corniceMat = plaster('#8a7a73', 3.0);
 const PLASTERS = [wallMat, backMat, rimMat, ceilMat, trimMat, copeMat, corniceMat]; backMat.uniforms.uWash.value = 1; rimMat.uniforms.uWash.value = -1; copeMat.uniforms.uWash.value = -2; wallMat.uniforms.uWash.value = 2; trimMat.uniforms.uWash.value = 3;
@@ -235,7 +237,6 @@ function mergeGeos(gs){
   const bb = new THREE.Mesh(B.backs, backMat); bb.position.z = ZB - ND + 0.002; scene.add(bb);
   // front wall (behind the visitor) and ceiling
   const fw = new THREE.Mesh(new THREE.PlaneGeometry(2 * (HW + SLIDE) + 2, HH), wallMat); fw.rotation.y = Math.PI; fw.position.set(0, HH / 2, ZF); scene.add(fw);
-  const cl = new THREE.Mesh(new THREE.PlaneGeometry(2 * (HW + SLIDE) + 2, ZF - ZB + 2), ceilMat); cl.rotation.x = Math.PI / 2; cl.position.set(0, HH, (ZF + ZB) / 2); scene.add(cl);
   // a cornice line high on the walls catches a little light
   [-1, 1].forEach(s => { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, ZF - ZB, 24), corniceMat); c.rotation.x = Math.PI / 2; c.position.set(s * (HW - 0.1), NH + NW + 1.2, (ZF + ZB) / 2); scene.add(c); SLIDERS.push([c, s]);
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, ZF - ZB), trimMat); f.position.set(s * (HW - 0.06), NH + NW + 1.03, (ZF + ZB) / 2); scene.add(f); SLIDERS.push([f, s]); });
@@ -271,6 +272,136 @@ function mergeGeos(gs){
   [[x0, (z0 + z1) / 2, 0, z1 - z0, Math.PI / 2], [x1, (z0 + z1) / 2, 0, z1 - z0, -Math.PI / 2], [(x0 + x1) / 2, z0, 0, x1 - x0, 0], [(x0 + x1) / 2, z1, 0, x1 - x0, Math.PI]]
     .forEach(([x, z, _, w, ry]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, dW), rimMat); m.rotation.y = ry; m.position.set(x, -dW / 2, z); scene.add(m); });
   const bot = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), rimMat); bot.rotation.x = -Math.PI / 2; bot.position.set((x0 + x1) / 2, -dW, (z0 + z1) / 2); scene.add(bot);
+}
+
+/* ---------- a freestanding portico over the pool ---------- */
+{
+  const radius = 3.1, spring = 4.9, width = .32, depth = .48;
+  const masonry = [], gilding = [];
+  const gold = new THREE.MeshBasicMaterial({ color:'#af8759', fog:true });
+  const stone = plaster('#c8b3a4', 2.4);
+  PLASTERS.push(stone);
+
+  // Four tapered, fluted shafts. The bases and imposts follow the same axis as the arch ribs.
+  for (const side of [-1, 1]) for (const end of [-1, 1]){
+    const x = SHARD.x + side * radius, z = SHARD.z + end * radius;
+    const add = (geometry, y) => masonry.push(geometry.translate(x, y, z));
+    add(new THREE.BoxGeometry(.9, .16, .9), .08);
+    add(new THREE.CylinderGeometry(.37, .44, .22, 40), .27);
+    const shaft = new THREE.CylinderGeometry(.245, .315, spring - .89, 128);
+    const pos = shaft.attributes.position;
+    for (let i = 0; i < pos.count; i++){
+      const px = pos.getX(i), pz = pos.getZ(i);
+      const flute = 1 - .073 * (1 + Math.cos(16 * Math.atan2(pz, px)));
+      pos.setXYZ(i, px * flute, pos.getY(i), pz * flute);
+    }
+    add(shaft, .38 + (spring - .89) / 2);
+    add(new THREE.CylinderGeometry(.39, .25, .30, 40), spring - .36);
+    add(new THREE.BoxGeometry(.85, .21, .85), spring - .105);
+    gilding.push(new THREE.CylinderGeometry(.3, .3, .036, 48).translate(x, spring - .47, z));
+  }
+
+  const profile = new THREE.Shape();
+  profile.absarc(0, 0, radius - width / 2, 0, Math.PI, false);
+  profile.absarc(0, 0, radius + width / 2, Math.PI, 0, true);
+  profile.closePath();
+  for (const side of [-1, 1]) for (const crosswise of [true, false]){
+    const x = SHARD.x + (crosswise ? 0 : side * radius);
+    const z = SHARD.z + (crosswise ? side * radius : 0);
+    const arch = new THREE.ExtrudeGeometry(profile, { depth, curveSegments:40,
+      bevelEnabled:true, bevelThickness:.035, bevelSize:.035, bevelSegments:2 }).translate(0, 0, -depth / 2);
+    const lip = new THREE.TorusGeometry(radius - .04, .022, 8, 80, Math.PI).translate(0, 0, side * (depth / 2 + .035));
+    if (!crosswise){ arch.rotateY(Math.PI / 2); lip.rotateY(Math.PI / 2); }
+    masonry.push(arch.translate(x, spring, z));
+    gilding.push(lip.translate(x, spring, z));
+  }
+  scene.add(new THREE.Mesh(mergeGeos(masonry), stone), new THREE.Mesh(mergeGeos(gilding), gold));
+}
+
+/* ---------- a midnight-blue barrel vault, set with stars ---------- */
+let vaultReflection;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const shimmerStrength = { value:motionPreference.matches ? 0 : 1 };
+motionPreference.addEventListener('change', e => { shimmerStrength.value = e.matches ? 0 : 1; });
+{
+  // The crown meets the old ceiling height, the shoulders spring from the upper cornice.
+  const vaultY = angle => HH - 3.45 * (1 - Math.cos(angle));
+  const vault = new THREE.PlaneGeometry(1, 1, 72, 1);
+  const pos = vault.attributes.position;
+  for (let i = 0; i < pos.count; i++){
+    const angle = pos.getX(i) * Math.PI;
+    pos.setXYZ(i, HW * Math.sin(angle), vaultY(angle), (ZF + ZB) / 2 + pos.getY(i) * (ZF - ZB));
+  }
+  vault.computeVertexNormals();
+  scene.add(new THREE.Mesh(vault, ceilMat));
+
+  // A separate seed keeps the ceiling fixed without changing the cut of the crystal.
+  let starSeed = 128;
+  const random = () => (starSeed = starSeed * 16807 % 2147483647) / 2147483647;
+  const positions = [], sizes = [], tints = [];
+  for (let i = 0; i < 1450; i++){
+    const angle = (random() - .5) * Math.PI;
+    positions.push((HW - .035) * Math.sin(angle), vaultY(angle) - .045, lerp(ZB, ZF, random()));
+    sizes.push(.3 + 1.7 * Math.pow(random(), 4));
+    tints.push(random());
+  }
+  // Bake the real vault directions as seen from the diamond. Its polished faces sample
+  // this map at their reflected viewing angle, so the glints travel when the stone turns.
+  const sky = document.createElement('canvas');
+  sky.width = 1536; sky.height = 768;
+  const ink = sky.getContext('2d');
+  const ray = new THREE.Vector3();
+  for (let i = 0; i < sizes.length; i++){
+    ray.fromArray(positions, 3 * i).sub(SHARD).normalize();
+    const x = (.5 + Math.atan2(ray.z, ray.x) / (2 * Math.PI)) * sky.width;
+    const y = Math.acos(ray.y) / Math.PI * sky.height;
+    const r = .68 + sizes[i] * .88;
+    const glow = ink.createRadialGradient(x, y, 0, x, y, r);
+    // Store the tint and the two phases of the ceiling shader. Alpha carries the falloff.
+    const phase = positions[3 * i] * 3.71 + positions[3 * i + 2] * 2.53;
+    const cycle = a => Math.round(255 * THREE.MathUtils.euclideanModulo(a / (2 * Math.PI), 1));
+    glow.addColorStop(0, `rgb(${Math.round(255 * tints[i])},${cycle(phase)},${cycle(phase * 1.6)})`);
+    glow.addColorStop(1, 'transparent');
+    ink.fillStyle = glow; ink.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  vaultReflection = new THREE.CanvasTexture(sky);
+  vaultReflection.wrapS = THREE.RepeatWrapping;
+  vaultReflection.premultiplyAlpha = true;
+  const stars = new THREE.BufferGeometry();
+  stars.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  stars.setAttribute('size', new THREE.Float32BufferAttribute(sizes, 1));
+  stars.setAttribute('tint', new THREE.Float32BufferAttribute(tints, 1));
+  const starlight = new THREE.ShaderMaterial({
+    uniforms:{ pixelScale:{ value:1 }, uTime:lightU.uTime, uShimmer:shimmerStrength }, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`attribute float size, tint; uniform float pixelScale, uTime, uShimmer; varying float vTint, vSize, vGlow;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position, 1.);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp((.04 + size * .085) * pixelScale * projectionMatrix[1][1] / max(.1, -mv.z), 1.6, 22.);
+        // Both cameras see the same phase, anchored to the star's position on the vault.
+        float phase = dot(position.xz, vec2(3.71, 2.53));
+        float pulse = sin(uTime * mix(.48, .94, tint) + phase);
+        float drift = sin(uTime * .35 + phase * 1.6);
+        vGlow = 1. + uShimmer * (.28 * pulse + .10 * drift);
+        vTint = tint; vSize = size;
+      }`,
+    fragmentShader:`varying float vTint, vSize, vGlow;
+      void main(){
+        vec2 p = abs(gl_PointCoord - .5) * 2.;
+        float r = length(p);
+        float core = exp(-10. * r * r);
+        float rays = max(0., 1. - p.x - p.y) * exp(-14. * min(p.x, p.y));
+        float light = core + rays * smoothstep(.9, 2., vSize) * .75;
+        vec3 color = mix(vec3(.61,.72,1.), vec3(1.,.79,.46), vTint);
+        gl_FragColor = vec4(color * vGlow, light * (.42 + .28 * vSize));
+      }`
+  });
+  const lights = new THREE.Points(stars, starlight);
+  lights.onBeforeRender = renderer => {
+    const target = renderer.getRenderTarget();
+    starlight.uniforms.pixelScale.value = (target ? target.height : renderer.domElement.height) * .5;
+  };
+  scene.add(lights);
 }
 
 /* ---------- floor: one mirror; crisp black water in the pool, blurred polished stone around ---------- */
@@ -313,9 +444,9 @@ scene.add(floor);
 
 const WATER_Y = -0.04;   // brim-full: the far lip barely shows
 const waterShader = {
-  uniforms:{ color:{ value:null }, tDiffuse:{ value:null }, textureMatrix:{ value:null }, uRip:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip1:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip2:{ value:new THREE.Vector4(0, -9, -100, 0) }, uBeam:{ value:1 }, uSink:{ value:0 }, uClear:{ value:0.92 }, uFoam:{ value:new THREE.Vector4(0, -9, -99, -99) }, ...lightU },
+  uniforms:{ color:{ value:null }, tDiffuse:{ value:null }, textureMatrix:{ value:null }, uShimmer:shimmerStrength, uOpeningWave:{ value:1 }, uRip:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip1:{ value:new THREE.Vector4(0, -9, -100, 0) }, uRip2:{ value:new THREE.Vector4(0, -9, -100, 0) }, uBeam:{ value:1 }, uSink:{ value:0 }, uClear:{ value:0.92 }, uFoam:{ value:new THREE.Vector4(0, -9, -99, -99) }, ...lightU },
   vertexShader:floorShader.vertexShader,
-  fragmentShader:`uniform sampler2D tDiffuse; uniform vec4 uRip, uRip1, uRip2; uniform float uBeam, uSink, uClear; uniform vec4 uFoam;
+  fragmentShader:`uniform sampler2D tDiffuse; uniform vec4 uRip, uRip1, uRip2; uniform float uBeam, uSink, uClear, uShimmer, uOpeningWave; uniform vec4 uFoam;
     float ringAt(vec2 q, vec4 R, float t){ float age = t - R.z, d = distance(q, R.xy), front = age * 1.15; return sin((d - front) * 11.0) * exp(-abs(d - front) * 2.2) * exp(-age * 0.55) * step(0.0, age) * R.w; } varying vec4 vUv; varying vec3 vW;
     ${LIGHT_GLSL}
     void main(){
@@ -326,18 +457,31 @@ const waterShader = {
       vec2 g = vec2(hx - h0, hz - h0) * 0.9 + vec2(sin(q.y * 7.0 + uTime * 0.7), cos(q.x * 6.0 - uTime * 0.6)) * 0.04 + (vec2(vn(q * 5.0 + vec2(t * 2.0, 0.0)), vn(q * 5.0 + vec2(3.7, -t * 2.0))) - 0.5) * 0.7;
       // rings when the éclat is touched
       float ring = ringAt(q, uRip, uTime) + ringAt(q, uRip1, uTime) + ringAt(q, uRip2, uTime);
-      vec2 off = g * 0.003 * mix(0.35, 1.0, smoothstep(0.0, 0.35, min(min(vW.x - (${POOL[0].toFixed(2)}), ${POOL[1].toFixed(2)} - vW.x), min(vW.z - (${POOL[2].toFixed(2)}), ${POOL[3].toFixed(2)} - vW.z)))) + normalize(q - uRip.xy + 1e-4) * ring * 0.025;
+      vec2 shore = min(q - vec2(${POOL[0].toFixed(2)}, ${POOL[2].toFixed(2)}), vec2(${POOL[1].toFixed(2)}, ${POOL[3].toFixed(2)}) - q);
+      float edge = smoothstep(0.0, 0.3, min(shore.x, shore.y));
+      // Long, shallow wavelets gently shift the reflected pinpoints between the shorter ripples.
+      float swell = sin(q.y * 2.1 + q.x * .65 - uTime * .65);
+      vec2 drift = vec2(.0005 * sin(q.x * 1.8 + uTime * .4), .0016 * swell);
+      // One illuminated crest spreads out from the point beneath the diamond.
+      vec2 radial = q - uSP.xz;
+      float distanceToStone = length(radial);
+      float radius = mix(.08, 1.9, uOpeningWave);
+      float width = .045 + fwidth(distanceToStone) * .5;
+      float crest = 1. - smoothstep(0., width, abs(distanceToStone + .04 * (h0 - .5) - radius));
+      crest *= smoothstep(0., .12, uOpeningWave) * (1. - smoothstep(.55, 1., uOpeningWave)) * edge;
+      vec2 off = (g * .003 + drift * uShimmer) * mix(.35, 1., edge)
+               + normalize(q - uRip.xy + 1e-4) * ring * .025
+               + radial / max(.01, distanceToStone) * crest * .004;
       vec3 V = normalize(cameraPosition - vW);
       float F = 0.03 + 0.97 * pow(1.0 - max(V.y, 0.0), 5.0);
-      vec3 refl = texture2D(tDiffuse, uv + off).rgb;   /* a touch of blur: the water is not a perfect mirror */
-      float ex = min(vW.x - ${POOL[0].toFixed(2)}, ${POOL[1].toFixed(2)} - vW.x), ez = min(vW.z - (${POOL[2].toFixed(2)}), ${POOL[3].toFixed(2)} - vW.z);
-      float edge = smoothstep(0.0, 0.3, min(ex, ez));
+      vec3 refl = texture2D(tDiffuse, uv + off).rgb;
       vec3 S = uSP - vW;
       vec3 deep = vec3(0.025, 0.016, 0.049) + uSC * 0.006 / (1.0 + dot(S, S) * 0.08);
       refl = pow(refl, vec3(1.3)) * 1.0; refl *= 1.0 - mix(0.62, 0.36, 1.0 - smoothstep(-13.0, -2.0, vW.z)) * smoothstep(0.05, 0.3, refl.r - refl.b);   /* warm bands: kept near the far rim */   /* warm streaks calmer */ refl *= 1.0 - 0.5 * smoothstep(0.15, 0.5, min(refl.r, min(refl.g, refl.b)));   /* the stone's reflection stays a dimmed, faceted copy */   /* only white things (the stone) stay bright in the water */ refl = mix(refl, vec3(dot(refl, vec3(0.3, 0.5, 0.2))) * vec3(0.72, 0.64, 1.0), 0.12);   // deep indigo water: reflections cooled toward violet
       vec2 bq = q - uSP.xz; float beamPool = exp(-dot(bq, bq) * 0.45) * uBeam;
       vec2 sq = q - uSP.xz; float sunk = uSink * exp(-dot(sq, sq) * 0.6) * (0.8 + 0.2 * sin(uTime * 1.3 + length(sq) * 5.0 + h0 * 6.0));
       vec3 col = deep + (vec3(1.0, 0.6, 0.3) * 0.1 + vec3(0.55, 0.42, 1.0) * 0.07) * sunk + vec3(1.0, 0.9, 0.78) * beamPool * 0.035 + refl * mix(0.45, 0.62, F) * mix(0.88, 1.0, edge) * (1.0 + ring * 0.6);
+      col += mix(vec3(.50, .32, .18), vec3(.36, .30, .57), h0) * crest;
       // foam: white lace where the water was broken, thinning out as it spreads
       { vec2 fq = q - uFoam.xy; float fd = length(fq);
         float e1 = uTime - uFoam.z, e2 = uTime - uFoam.w;
@@ -355,6 +499,7 @@ const waterShader = {
 const water = new Reflector(new THREE.PlaneGeometry(POOL[1] - POOL[0], POOL[3] - POOL[2]), { shader:waterShader, textureWidth:1024, textureHeight:1024, clipBias:0.002 });
 water.rotation.x = -Math.PI / 2; water.position.set((POOL[0] + POOL[1]) / 2, WATER_Y, (POOL[2] + POOL[3]) / 2);
 Object.keys(lightU).forEach(k => water.material.uniforms[k] = lightU[k]);
+water.material.uniforms.uShimmer = shimmerStrength;
 water.material.transparent = true; water.renderOrder = 5;
 scene.add(water);
 
@@ -564,8 +709,8 @@ const auraMat = new THREE.ShaderMaterial({
     void main(){
       float r = aOrb.x, a0 = aOrb.y, y0 = aOrb.z, sd = aOrb.w, kind = aPar.x, spd = aPar.z;
       float H = 7.0;
-      float y = mod(y0 + uTime * (0.07 + spd * 0.12), H) - H * 0.5;          // rising, wrapping
-      float ang = a0 + uTime * (0.05 + spd * 0.09) / (0.6 + r * 0.5) + uSwirl / (0.5 + r * 0.6);
+      float y = mod(y0 + uTime * (0.14 + spd * 0.18), H) - H * 0.5;          // rising, wrapping
+      float ang = a0 + uTime * (0.10 + spd * 0.16) / (0.6 + r * 0.5) + uSwirl / (0.5 + r * 0.6);
       float rr = r * (1.0 + uBurst * (0.7 + sd)) + 0.08 * sin(uTime * 0.7 + sd * 30.0);
       vec3 p = vec3(cos(ang) * rr, y, sin(ang) * rr * 0.75);
       // the shard is narrow at the bottom: motes hug it there
@@ -579,13 +724,13 @@ const auraMat = new THREE.ShaderMaterial({
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       float ps = aPar.y * uPix * 1.05 / -mv.z; gl_PointSize = max(ps, 2.5);
       gl_Position = projectionMatrix * mv;
-      float ends = smoothstep(H * 0.5, H * 0.5 - 0.9, abs(y));
+      float ends = 1.0 - smoothstep(H * 0.5 - 0.9, H * 0.5, abs(y));
       float tw = 0.55 + 0.45 * sin(uTime * (0.6 + spd) + sd * 50.0);
       vCol = aCol * (1.0 + uBurst * 0.25);
-      vA = (kind > 0.5 ? life * 0.08 : ends * 0.07) * tw * uFade * min(1.0, ps * ps / 6.25);
+      vA = (kind > 0.5 ? life : ends) * mix(.035, .56, pow(sd, 8.)) * tw * uFade * min(1.0, ps * ps / 6.25);
     }`,
   fragmentShader:`varying vec3 vCol; varying float vA;
-    void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d); if (r > 0.25) discard; float a = (exp(-r * 22.0) + exp(-r * 6.0) * 0.25) * vA; gl_FragColor = vec4(vCol * a, a); }`,
+    void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d); if (r > 0.25) discard; float a = (exp(-r * 22.0) + exp(-r * 6.0) * 0.25) * vA; gl_FragColor = vec4(vCol, a); }`,
   transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
 });
 const aura = new THREE.Points(ag, auraMat); aura.frustumCulled = false; aura.scale.setScalar(SHARD_S * 0.95); shardG.add(aura);
@@ -644,7 +789,7 @@ const LTS = [[new THREE.Vector3(-4.2, 8.2, -3.0), '#fff1e0', 1.0], [new THREE.Ve
   [new THREE.Vector3(-6, 1.2, -9), '#ffb066', 0.85], [new THREE.Vector3(6, 1.2, -8), '#ffb066', 0.85], [new THREE.Vector3(1.5, 3.0, 4.0), '#ffe6cc', 0.7], [new THREE.Vector3(-2, -3, -9), '#8f74ff', 0.5],
   ...NICHES.map(n => [n.c.clone().setY(1.1), '#ffdcb8', 0.5])];   // every lamp in the niches is a point the facets can flash
 const diaU = {
-  uEnv:{ value:null }, uHas:{ value:0 }, uEnvK:{ value:0.35 }, uPl:{ value:PLANES }, uCamL:{ value:new THREE.Vector3() }, uRot:{ value:new THREE.Matrix3() },
+  uVault:{ value:vaultReflection }, uTime:lightU.uTime, uShimmer:shimmerStrength, uEnv:{ value:null }, uHas:{ value:0 }, uEnvK:{ value:.88 }, uPl:{ value:PLANES }, uCamL:{ value:new THREE.Vector3() }, uRot:{ value:new THREE.Matrix3() },
   uLd:{ value:LTS.map(([q]) => q.clone().sub(SHARD).normalize()) }, uLc:{ value:LTS.map(([, c, k]) => new THREE.Color(c).multiplyScalar(k)) },
   uGleam:{ value:0 }, uSpark:{ value:1 }, uOut:{ value:1 }, uNear:{ value:0 }, uNb:{ value:5 }, uAbs:{ value:new THREE.Vector3(0.018, 0.026, 0.008) }, uSS:{ value:1 },
 };
@@ -657,35 +802,32 @@ const crystalMat = new THREE.ShaderMaterial({
     }`,
   fragmentShader:`#define NPL ${PLANES.length}
     #define NLT ${LTS.length}
-    uniform samplerCube uEnv; uniform vec4 uPl[NPL]; uniform vec3 uCamL, uAbs; uniform mat3 uRot; uniform vec3 uLd[NLT], uLc[NLT];
+    uniform sampler2D uVault; uniform float uTime, uShimmer; uniform samplerCube uEnv; uniform vec4 uPl[NPL]; uniform vec3 uCamL, uAbs; uniform mat3 uRot; uniform vec3 uLd[NLT], uLc[NLT];
     uniform float uEnvK, uHas, uGleam, uNb, uSS, uSpark, uOut, uNear;
     varying vec3 vL, vN, vC;
     #include <fog_pars_fragment>
     // what a ray leaving the stone sees: the hall (captured from here), and its lights as small bright sources
     vec3 envAt(vec3 dObj){
       vec3 d = normalize(uRot * dObj);
-      vec3 c = uHas > 0.5 ? texture(uEnv, d, 3.5).rgb * uEnvK : vec3(0.03, 0.025, 0.06);
+      vec3 c = uHas > 0.5 ? texture(uEnv, d, .7).rgb * uEnvK : vec3(0.03, 0.025, 0.06);
       for (int i = 0; i < NLT; i++){
         float x = max(dot(d, uLd[i]), 0.0);
         if (i < 7){ float x2 = x * x, x4 = x2 * x2, x8 = x4 * x4, x16 = x8 * x8, x32 = x16 * x16; c += uLc[i] * (x32 * 0.08 + x32 * x32 * 0.12); }   // the big lamps glow a little round their glint
         if (x > 0.97) c += uLc[i] * pow(x, 220.0) * (0.45 + uGleam * 1.0) * uSpark;   // soft-edged glints: they bloom and fade, never blink
       }
-      // a jeweller's light tent: white all round and above, a black card where the visitor stands, dark bands and floor
-      float az = atan(d.z, d.x);
-      float tent = smoothstep(-0.22, 0.16, d.y);
-      float card = smoothstep(0.62, 0.74, dot(d, normalize(vec3(0.0, 0.12, 1.0))));
-      float bands = 1.0;
-      for (int k = 0; k < 5; k++){ float a0 = -2.8 + float(k) * 1.2566; float da = abs(mod(az - a0 + 3.14159, 6.28318) - 3.14159); bands -= 0.95 * smoothstep(0.36, 0.3, da) * (1.0 - smoothstep(0.72, 0.8, d.y)); }
-      { float a1 = smoothstep(0.62, 0.88, dot(d, normalize(vec3(-0.8, 0.1, 0.35)))), a2 = smoothstep(0.76, 0.92, dot(d, normalize(vec3(0.75, 0.25, -0.4)))), a3 = smoothstep(0.7, 0.9, dot(d, normalize(vec3(0.2, -0.2, 0.95))));   /* two coloured cards: amber and lavender */
-        c += vec3(0.82, 0.58, 0.42) * a1 * 1.15 + vec3(0.66, 0.6, 0.86) * a2 * 0.6 + vec3(0.42, 0.33, 0.27) * a3 * 0.8; tent *= 1.0 - 0.8 * max(max(a1, a2), a3); }   /* + a smoky one */
-      c += vec3(0.95, 0.965, 1.0) * (tent * (1.0 - card) * max(bands, 0.0) * 0.85 + smoothstep(0.8, 0.86, d.y) * 0.6);
+      // Broad highlights from the vault and the two rows of portico lamps.
+      // Leave the dark openings between them to the captured hall.
+      float vault = smoothstep(.60, .97, d.y);
+      float left = smoothstep(.68, .94, dot(d, normalize(vec3(-.82,.48,.30))));
+      float right = smoothstep(.76, .97, dot(d, normalize(vec3(.78,.50,-.34))));
+      c += vec3(.72,.77,.93) * vault + vec3(.85,.64,.43) * left + vec3(.60,.53,.79) * right;
       return c;
     }
     vec3 shade(vec3 P, vec3 n){
       vec3 rd = normalize(P - uCamL);
       if (dot(rd, n) > 0.0) n = -n;
       float ci = clamp(-dot(rd, n), 0.0, 1.0), Fr = 0.17 + 0.83 * pow(1.0 - ci, 5.0);
-      vec3 col = envAt(reflect(rd, n)) * Fr + vec3(0.92, 0.9, 1.0) * pow(1.0 - ci, 7.0) * 1.1 + vec3(0.95, 0.95, 1.0) * pow(1.0 - ci, 2.8) * smoothstep(0.0, 0.42, -(uRot * n).x) * 0.55;   // a key from the left rims that edge   // the polished face, its edge-on rim catching light
+      vec3 col = envAt(reflect(rd, n)) * Fr;
       vec3 d = refract(rd, n, 1.0 / 2.42), o = P, thr = vec3(1.0 - Fr);
       for (int b = 0; b < 6; b++){
         if (float(b) >= uNb) break;
@@ -695,30 +837,40 @@ const crystalMat = new THREE.ShaderMaterial({
         float c = dot(d, nh), s2 = 5.8564 * (1.0 - c * c);
         if (s2 < 1.0){                                               // it can leave here: some light out, split into its colours
           float Fi = 0.17 + 0.83 * pow(1.0 - sqrt(1.0 - s2), 5.0);
-          vec3 eG = refract(d, -nh, 2.42), eR = refract(d, -nh, 2.37), eB = refract(d, -nh, 2.49);
+          vec3 eG = refract(d, -nh, 2.42), eR = refract(d, -nh, 2.405), eB = refract(d, -nh, 2.445);
           if (dot(eB, eB) < 0.5) eB = eG;
-          vec3 ex = vec3(envAt(eR).r, envAt(eG).g, envAt(eB).b); float lx = dot(ex, vec3(0.333)); ex = mix(vec3(lx), ex, 0.55 * smoothstep(0.35, 0.9, lx));
+          vec3 ex = vec3(envAt(eR).r, envAt(eG).g, envAt(eB).b); float lx = dot(ex, vec3(0.333)); ex = mix(vec3(lx), ex, .55 + .33 * smoothstep(.25, .9, lx));
           col += thr * (1.0 - Fi) * ex;
           thr *= Fi;
         }
         d = reflect(d, -nh);                                         // the rest bounces on (total internal reflection)
       }
       col += thr * envAt(d) * 0.6;
-      col = pow(col, vec3(2.35)) * mix(0.86, 0.88, uNear); col = max(col - vec3(0.012) * (1.0 - uNear), vec3(0.0));   /* true black windows */ col += max(col - vec3(0.5), vec3(0.0)) * 1.1;   /* deep blacks, a few pin-bright whites */ col += vec3(0.0, 0.0, 0.0) * (1.0 - smoothstep(0.0, 0.45, dot(col, vec3(0.333))));   /* darks keep a warm-lavender floor */   /* up close: no white glare */   // a jeweller's contrast
-      col = mix(vec3(dot(col, vec3(0.3, 0.5, 0.2))) * vec3(0.99, 0.985, 1.02), col, 0.55);
-      float m = max(max(col.r, col.g), col.b); float cap = mix(1.55, 1.2, uNear); return col * cap / max(cap, m);   // bright, but never a glare that blooms   // bright, never blinding
+      // Keep the intermediate tones of transmitted light between the bright returns.
+      col *= mix(1.28, 1.1, uNear);
+      float peak = max(col.r, max(col.g, col.b));
+      return col / (1. + .28 * peak);
     }
     void main(){
-      vec3 n = normalize(vN), ox = dFdx(vL) * 0.25, oy = dFdy(vL) * 0.25;
+      vec3 n = normalize(vN);
       vec3 col;
-      if (uSS > 0.5 && uNear < 0.5){ vec3 dx = dFdx(vL) * 0.3, dy = dFdy(vL) * 0.3;   /* the traced part sampled twice inside the pixel: its inner edges stop stair-stepping */
-        col = mix(0.5 * (shade(vL + dx + dy, n) + shade(vL - dx - dy, n)), shade(vC, n), mix(0.7, 0.3, uNear * 2.0) + 0.3 * (1.0 - smoothstep(-1.5, 0.3, vL.y))); }   /* the long point: whole kites, not shards */
-      else col = shade(vL, n);   // up close (or on a slow machine) one ray a pixel: the inner reflections carry it   // a slower machine keeps the kite tones, drops the inner detail   // each kite its own tone, the inner trace on top
-      { float lo = (1.0 - smoothstep(-1.5, 0.3, vL.y)) * (1.0 - uNear); col = mix(col, min(col, vec3(0.82)), lo);   /* the long point stays smoky: no hot cluster */   /* the long point: softer, lavender greys, no hard girdle */
-        col = mix(col, vec3(dot(col, vec3(0.333))) * vec3(1.04, 0.94, 1.08) * 0.9 + vec3(0.08, 0.066, 0.09), lo * 0.4); }
-      { float hi = smoothstep(1.0, 2.3, vL.y) * (1.0 - uNear); col = mix(col, col * 0.7 + vec3(0.075, 0.068, 0.074), hi * 0.4); }   /* the crown reads softly frosted */
-      col *= mix(vec3(1.0), vec3(0.95, 0.9, 1.1), 0.5 * (1.0 - uNear));   /* the violet room shows faintly through it */
+      if (uSS > .5 && uNear < .5){
+        vec3 offset = (dFdx(vL) + dFdy(vL)) * .28;
+        vec3 interior = .5 * (shade(vL + offset,n) + shade(vL - offset,n));
+        col = mix(interior, shade(vC,n), .18 + .12 * (1. - smoothstep(-1.5,.3,vL.y)));
+      } else {
+        col = shade(vL,n);
+      }
       col = mix(col, col * 0.78 + 0.03, 1.0 - uSpark);   // falling past the eye: the black/white pattern softens, nothing strobes
+      vec3 reflected = normalize(uRot * reflect(normalize(vL - uCamL), n));
+      vec2 skyUV = vec2(.5 + atan(reflected.z, reflected.x) / 6.2831853,
+                        .5 + asin(clamp(reflected.y, -1., 1.)) / 3.1415927);
+      vec4 star = texture2D(uVault, skyUV);
+      vec3 source = star.rgb / max(star.a, .001);
+      float pulse = sin(uTime * mix(.48, .94, source.r) + source.g * 6.2831853);
+      float drift = sin(uTime * .35 + source.b * 6.2831853);
+      vec3 starColor = mix(vec3(.61,.72,1.), vec3(1.,.79,.46), source.r);
+      col += starColor * star.a * uSpark * (.92 + uShimmer * (.28 * pulse + .10 * drift));
       gl_FragColor = vec4(col * uOut, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -728,8 +880,8 @@ const crystalMat = new THREE.ShaderMaterial({
 const crystal = new THREE.Mesh(crystalGeo, crystalMat); spin.add(crystal);
 // a fine bright outline round the silhouette (inverted hull): the target's clean rim of light
 const outlineMat = new THREE.MeshBasicMaterial({ color:new THREE.Color('#e4daff').multiplyScalar(1.3), side:THREE.BackSide, transparent:true, opacity:0.8, depthWrite:false, fog:false });
-const outline = new THREE.Mesh(crystalGeo, outlineMat); outline.scale.setScalar(1.007); outline.renderOrder = 1; spin.add(outline);
-let outlineOp = 0.95; outline.onBeforeRender = (r, sc, cam) => { outlineMat.opacity = cam === camera ? outlineOp : 0; };   /* the rim belongs to the eye, not to the mirrors */
+const outline = new THREE.Mesh(crystalGeo, outlineMat); outline.scale.setScalar(1.002); outline.renderOrder = 1; spin.add(outline);
+let outlineOp = .20; outline.onBeforeRender = (r, sc, cam) => { outlineMat.opacity = cam === camera ? outlineOp : 0; };   /* the rim belongs to the eye, not to the mirrors */
 // each view traces from its own eye; the reflections in the floor and the water get a cheaper stone
 // star glints: a few vertices of the cut catch the light as the stone turns; each swells and fades over seconds
 const starPts = [], starRnd = [];
@@ -801,45 +953,39 @@ const doorPlane = new THREE.Mesh(new THREE.PlaneGeometry(DOOR.w * 2, DOOR.h + DO
 doorPlane.position.set(0, 0, DOOR.z - 0.02); scene.add(doorPlane);
 
 /* ---------- under the water: caustics, rising light, the éclat glowing below, then another dimension opens ---------- */
-const underMat = new THREE.ShaderMaterial({
-  uniforms:{ uT:{ value:0 }, uUnder:{ value:0 }, uDim:{ value:0 }, uAsp:{ value:1.6 } },
-  vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-  fragmentShader:`uniform float uT, uUnder, uDim, uAsp; varying vec2 vUv;
-    float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// Refract the rendered hall as the moving waterline crosses the lens.
+const waterlinePass = new ShaderPass({
+  uniforms:{ tDiffuse:{value:null}, uT:{value:0}, uUnder:{value:0}, uDim:{value:0}, uAsp:{value:1} },
+  vertexShader:`varying vec2 vUv; void main(){vUv = uv; gl_Position = vec4(position.xy, 0., 1.);}`,
+  fragmentShader:`uniform sampler2D tDiffuse;
+    uniform float uT, uUnder, uDim, uAsp;
+    varying vec2 vUv;
     void main(){
-      vec2 p = (vUv - 0.5) * vec2(uAsp, 1.0);
-      // caustic web from the surface above
-      vec2 q = p * 3.2 + vec2(0.0, uT * 0.05); float c = 0.0;
-      for (int i = 0; i < 4; i++){ float fi = float(i); q += vec2(sin(q.y * 1.6 + uT * 0.45 + fi * 1.7), cos(q.x * 1.4 - uT * 0.38 + fi * 2.3)) * 0.32; c += 0.07 / (abs(sin(q.x * 1.3) * sin(q.y * 1.1)) + 0.08); }
-      vec3 col = mix(vec3(0.05, 0.03, 0.1), vec3(0.14, 0.1, 0.26), smoothstep(-0.7, 0.7, p.y));
-      col += vec3(0.42, 0.36, 0.8) * c * 0.06 * smoothstep(-0.5, 0.7, p.y);
-      // shafts of light slanting down from the surface
-      float sh = pow(max(0.0, sin(p.x * 7.0 + p.y * 2.0 + sin(uT * 0.2) * 0.8)), 6.0) * smoothstep(-0.6, 0.6, p.y);
-      col += vec3(0.5, 0.45, 0.9) * sh * 0.07;
-      // the éclat, sunk below, still glowing
-      vec2 g = p - vec2(0.0, -0.18); float gl = exp(-dot(g, g) * 9.0);
-
-      // motes of light rising
-      vec2 gp = p * vec2(16.0, 10.0) + vec2(0.0, -uT * 0.5); vec2 id = floor(gp), f = fract(gp) - 0.5; float h = hs(id);
-      f += vec2(sin(uT * 0.7 + h * 30.0), 0.0) * 0.2;
-      col += vec3(0.9, 0.82, 1.0) * step(0.88, h) * exp(-dot(f, f) * 160.0) * 0.8;
-      // another dimension: the deep closes in, black from the edges to the last glint
-      float rr = length(p) / max(0.001, 1.25 * (1.0 - uDim));
-      col *= 1.0 - smoothstep(0.55, 1.0, rr) * smoothstep(0.0, 0.15, uDim);
-      col *= 1.0 - smoothstep(0.85, 1.0, uDim);
-      // crossing the surface: the waterline sweeps up the frame, wavy, with a bright meniscus
-      float edge = uUnder * 1.35 - 0.18 + sin(vUv.x * 9.0 + uT * 2.0) * 0.012 + sin(vUv.x * 23.0 - uT * 3.1) * 0.006;
-      float below = smoothstep(edge + 0.012, edge - 0.012, vUv.y);
-      float men = exp(-pow((vUv.y - edge) * 90.0, 2.0)) * (1.0 - uUnder * uUnder);
-      float a = below * mix(0.42, 1.0, smoothstep(0.0, 0.4, uDim)) + men * 0.7;
-      // the meniscus reads dark, with only a hairline of light on its lip: nothing bright sweeps the frame
-      col = mix(col, vec3(0.025, 0.018, 0.05), men);
-      col += vec3(0.42, 0.38, 0.6) * exp(-pow((vUv.y - edge - 0.006) * 320.0, 2.0)) * (1.0 - uUnder * uUnder) * 0.3;
-      gl_FragColor = vec4(pow(col, vec3(2.2)), a);   // composed as display colour, the output pass converts back
-    }`,
-  transparent:true, depthTest:false, depthWrite:false, toneMapped:false,
+      float x = (vUv.x - .5) * uAsp;
+      float swell = sin(8. * x + .82 * uT);
+      float ripple = sin(21. * x - 1.15 * uT);
+      float line = mix(-.12, 1.12, uUnder) + .016 * swell + .004 * ripple;
+      float depth = line - vUv.y;
+      float submerged = smoothstep(-.003, .004, depth);
+      float lip = exp(-abs(depth) / .026);
+      // The curved air/water interface bends the architecture most at the lip.
+      vec2 bend = vec2((.008 * cos(8. * x + .82 * uT) + .003 * ripple) / uAsp,
+                       -.026 + .009 * swell) * lip;
+      bend += submerged * .0016 * vec2(sin(9. * vUv.y + uT) / uAsp, ripple);
+      vec3 room = texture2D(tDiffuse, clamp(vUv + bend, .001, .999)).rgb;
+      float path = submerged * (.38 + .95 * max(0., depth) + uDim);
+      vec3 transmittance = exp(-path * vec3(1.2, .53, .33));
+      vec3 water = room * transmittance + vec3(.014,.046,.061) * (1. - transmittance);
+      water *= 1. - .21 * lip;
+      water += vec3(.09,.12,.14) * exp(-abs(depth + .004) * 490.) * (.64 + .36 * swell);
+      gl_FragColor = vec4(water * (1. - uDim), 1.);
+    }`
 });
-const underQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), underMat); underQuad.frustumCulled = false; underQuad.renderOrder = 999; underQuad.visible = false; scene.add(underQuad);
+const basinAir = createRisingBubbles();
+basinAir.mesh.position.set(SHARD.x, WATER_Y - 6.6, SHARD.z);
+basinAir.mesh.scale.setScalar(3);
+scene.add(basinAir.mesh);
+
 
 /* ---------- the splash, as water does it: a crown sheet, flying drops, a jet when it closes, foam ---------- */
 const SPL = new THREE.Vector3(SHARD.x, WATER_Y, SHARD.z);
@@ -952,6 +1098,7 @@ function ripple(amp){ const U = water.material.uniforms, k = ['uRip', 'uRip1', '
 /* ---------- post ---------- */
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type:THREE.HalfFloatType, samples:4 }));   // MSAA: clean edges on the stone and the arches
 composer.addPass(new RenderPass(scene, camera));
+waterlinePass.enabled = false; composer.addPass(waterlinePass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.32, 0.74); composer.addPass(bloom);
 composer.addPass(new OutputPass()); const smaa = new SMAAPass(1, 1); composer.addPass(smaa);   /* edge AA on top: clean facets and mouldings */
 
@@ -962,7 +1109,7 @@ function layout(){
   W = w; H = h; renderer.setSize(w, h); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2);
   floor.getRenderTarget().setSize(Math.round(w * DPR * 0.6), Math.round(h * DPR * 0.6));
   water.getRenderTarget().setSize(Math.round(w * DPR * 0.75), Math.round(h * DPR * 0.75));
-  camera.aspect = w / h; camera.fov = w / h < 1 ? 62 : 38; camera.updateProjectionMatrix(); underMat.uniforms.uAsp.value = w / h;
+  camera.aspect = w / h; camera.fov = w / h < 1 ? 53 : 38; camera.updateProjectionMatrix(); waterlinePass.uniforms.uAsp.value = w / h;
   pMat.uniforms.uPix.value = h * DPR * 0.028; dustMat.uniforms.uPix.value = h * DPR * 0.02;
   return true;
 }
@@ -997,18 +1144,32 @@ const ease = x => x * x * (3 - 2 * x);
 function camAt(t){
   // positions and gaze along the visit
   const a = SS(t, 0.06, 0.46), b = SS(t, 0.42, 0.78), c = SS(t, 0.8, 0.95);
-  const pos = new THREE.Vector3(0, lerp(2.05, 1.72, ease(a)), lerp(7.0, 0.2, ease(a)))
+  const pos = new THREE.Vector3(0, lerp(2.05, 1.72, ease(a)), lerp(7.6, 0.2, ease(a)))
     .lerp(new THREE.Vector3(0, 1.35, -5.0), ease(b))                       // follow the éclat down to the water
     .lerp(new THREE.Vector3(0, -3.6, -8.55), ease(c));                     // through the surface, down the well
   const look = new THREE.Vector3(0, lerp(3.8, 4.5, a), SHARD.z)
     .lerp(new THREE.Vector3(0, -1.6, SHARD.z + 0.4), ease(b))
     .lerp(new THREE.Vector3(0, -9.0, SHARD.z - 0.15), ease(c));
+  // Frame the opening like a gallery spread. The sightline returns to the
+  // centre of the pool before the descent, in either orientation.
+  const opening = 1 - SS(t, 0.02, 0.27);
+  const portrait = camera.aspect < 1;
+  look.x -= portrait ? 0 : Math.min(3.8, 2 * camera.aspect) * opening;
+  look.y += (portrait ? -1.15 : .75) * opening;
   return { pos, look };
 }
 let last = performance.now(), time = 0, lastFrame = 0;
+let openingWaveStart = null;
 function update(dt){
+  if (openingWaveStart === null && window.__ready && (window === window.parent || window.__hallVisible)){
+    openingWaveStart = time;
+  }
+  water.material.uniforms.uOpeningWave.value = openingWaveStart === null || motionPreference.matches || pT > .1
+    ? 1 : THREE.MathUtils.clamp((time - openingWaveStart - .5) / 2.4, 0, 1);
   time += dt; lightU.uTime.value = time; pMat.uniforms.uTime.value = time;
   p += (pT - p) * (1 - Math.exp(-dt * 2.0));
+  // At the waterline the host is already blending into the rotunda. Match its scroll clock.
+  if (window.__noNav) p = lerp(p, pT, SS(pT, .71, .85));
   const k = 1 - SS(p, 0.7, 0.95);
   mxs += (mx * k - mxs) * (1 - Math.exp(-dt * 2)); mys += (my * k - mys) * (1 - Math.exp(-dt * 2));
   const c = camAt(p);
@@ -1038,7 +1199,7 @@ function update(dt){
   crystal.updateWorldMatrix(true, false); diaU.uRot.value.setFromMatrix4(crystal.matrixWorld).multiplyScalar(1 / SHARD_S);
   // aura: the hand's swirl carries on and settles, a tap scatters the motes and they gather back
   if (!dragging) swirlV *= Math.exp(-dt * 0.9); swirl += swirlV * dt; burst *= Math.exp(-dt * 1.4);
-  auraMat.uniforms.uTime.value = time; auraMat.uniforms.uSwirl.value = swirl; auraMat.uniforms.uBurst.value = burst;
+  auraMat.uniforms.uTime.value = motionPreference.matches ? 0 : time; auraMat.uniforms.uSwirl.value = swirl; auraMat.uniforms.uBurst.value = burst;
   auraMat.uniforms.uFade.value = 1 - SS(open, 0.2, 0.75); 
   pulse = Math.max(0, pulse - dt * 0.7); pMat.uniforms.uPulse.value = pulse; diaU.uGleam.value = pulse * pulse; starMat.uniforms.uK.value = (1 - SS(open, 0.08, 0.3)) * (0.25 + 0.3 * pulse); starMat.uniforms.uDpr.value = DPR; diaU.uSpark.value = 1 - SS(open, 0.1, 0.36);   // falling fast past the eye: no glints, so nothing strobes
   // the side porticos draw back and their lights travel toward the door
@@ -1050,13 +1211,14 @@ function update(dt){
     const wave = 0.86 + 0.14 * Math.sin(time * 0.45 + n.c.z * 0.42) + SS(p, 0.5, 0.8) * 0.5 * Math.max(0, Math.sin(time * 0.9 + n.c.z * 0.55));
     lightU.uLC.value[i].copy(LC0[i]).multiplyScalar(wave * (1 - 0.45 * SS(p, 0.55, 0.85)));
   });
-  halo.material.opacity = 0.38 * (1 - SS(open, 0.3, 0.8)); outlineOp = 0.95 * (1 - SS(open, 0.06, 0.26)); outline.visible = outlineOp > 0.01; halo.position.y = shardG.position.y; core.material.opacity = 0.22 * (1 - SS(open, 0.3, 0.8)); core.position.y = shardG.position.y - 0.4;
+  halo.material.opacity = 0.38 * (1 - SS(open, 0.3, 0.8)); outlineOp = .20 * (1 - SS(open, 0.06, 0.26)); outline.visible = outlineOp > 0.01; halo.position.y = shardG.position.y; core.material.opacity = 0.22 * (1 - SS(open, 0.3, 0.8)); core.position.y = shardG.position.y - 0.4;
   doorMat.uniforms.uOp.value = 0;
   lightU.uSC.value.set('#b9a2ff').multiplyScalar(1 - open * 0.7); lightU.uSP.value.set(SHARD.x, shardG.position.y - 0.6, SHARD.z);
   lightU.uDC.value.set(0, 0, 0);
   // under the surface: another dimension
   const under = 1 - SS(camera.position.y, WATER_Y - 0.3, WATER_Y + 0.3);
-  underMat.uniforms.uUnder.value = under; underMat.uniforms.uT.value = time; underMat.uniforms.uDim.value = SS(p, 0.945, 0.992); underQuad.visible = under > 0.001;
+  basinAir.update(time, motionPreference.matches ? 0 : under * (1 - SS(p, .93, .985)));
+  waterlinePass.uniforms.uUnder.value = under; waterlinePass.uniforms.uT.value = motionPreference.matches ? 0 : time; waterlinePass.uniforms.uDim.value = SS(p, 0.945, 0.992); waterlinePass.enabled = under > 0.001;
   const uw = 1 - SS(camera.position.y, WATER_Y - 0.35, WATER_Y + 0.05);
   scene.fog.color.copy(FOG).lerp(UWFOG, uw); scene.fog.density = lerp(FOG_D, 0.075, uw); scene.background = scene.fog.color;
   PLASTERS.forEach(m => { m.uniforms.fogColor.value = scene.fog.color; m.uniforms.fogDensity.value = scene.fog.density; });
@@ -1074,7 +1236,7 @@ function frame(now = performance.now()){
   lastFrame = now; if (!layout()) return;
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
   if (dt > 0){ ftAvg += (dt * 1000 - ftAvg) * 0.05; if (++ftN > 90){ if (ftAvg > 27) lowGPU = true; else if (ftAvg < 19) lowGPU = false; } }
-  readScroll(); update(dt); composer.render(); if (window.__afterFrame) window.__afterFrame(p);
+  readScroll(); update(dt); composer.render(); if (envReady && arrive === 0) window.__ready = true; if (window.__afterFrame) window.__afterFrame(p);
 }
 function tick(now){ requestAnimationFrame(tick); frame(now); }
 requestAnimationFrame(tick);

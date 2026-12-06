@@ -22,20 +22,20 @@
 <meta name="description" content="Salle 3 du musée de lumière : une galerie de toiles sous verrière.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--fg:#f1ece4;--dim:rgba(241,236,228,.62);--serif:"Newsreader",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;--gut:clamp(18px,3.4vw,48px)}
+:root{--fg:#f1ece4;--dim:rgba(241,236,228,.62);--sans:"Hanken Grotesk",system-ui,sans-serif;--gut:clamp(18px,3.4vw,48px)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#0b0607;color:var(--fg);-webkit-font-smoothing:antialiased}
 canvas#gl{position:fixed;inset:0;display:block;z-index:0}
 #track{height:520vh}
 .ui{position:fixed;z-index:3;pointer-events:none;text-shadow:0 1px 18px rgba(0,0,0,.65)}
-.mark{top:28px;left:var(--gut);font:400 16px/1 var(--serif);letter-spacing:.32em;text-transform:uppercase}
-.where{top:28px;right:var(--gut);font:400 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(240,229,215,.78)}
+.mark{top:28px;left:var(--gut);font:400 16px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase}
+.where{top:28px;right:var(--gut);font:400 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:rgba(240,229,215,.78)}
 .hero{left:var(--gut);bottom:clamp(30px,7vh,70px);transition:opacity .2s linear}
-.hero h1{font:300 clamp(40px,6.4vw,96px)/.98 var(--serif);letter-spacing:-.02em}
-.hero p{margin-top:20px;font:400 14px/1.6 var(--mono);letter-spacing:.07em;color:rgba(240,229,215,.85)}
-.cue{left:50%;bottom:clamp(26px,5vh,48px);transform:translateX(-50%);display:grid;justify-items:center;gap:12px;font:400 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(240,229,215,.8)}
+.hero h1{font:300 clamp(40px,6.4vw,96px)/.98 var(--sans);letter-spacing:-.02em}
+.hero p{margin-top:20px;font:400 14px/1.6 var(--sans);letter-spacing:.07em;color:rgba(240,229,215,.85)}
+.cue{left:50%;bottom:clamp(26px,5vh,48px);transform:translateX(-50%);display:grid;justify-items:center;gap:12px;font:400 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(240,229,215,.8)}
 .cue i{width:1px;height:44px;background:linear-gradient(rgba(240,229,215,.8),transparent);animation:cue 3s ease-in-out infinite}
 @keyframes cue{0%,100%{opacity:.3;transform:scaleY(.55);transform-origin:top}50%{opacity:1;transform:none}}
 #veil{position:fixed;inset:0;z-index:6;background:#0b0607;opacity:1;pointer-events:none;transition:opacity 1.6s ease}
