@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lumière — Museum of Art</title>
-<meta name="description" content="Explore the face, figure and carved drapery of a marble goddess in the winter sculpture edition from Lumière, Museum of Art.">
+<meta name="description" content="Lumière, Museum of Art: the Hall and its shard of light, the Antiquities Room and the Gallery of paintings. Tickets online, late opening on Thursdays.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -395,7 +395,7 @@ html,body{background:var(--dk);color:var(--tx)}
 
 /* the hero melts into the dark wall: no edge where the harbour's room ends */
 #salles{position:relative;z-index:2}
-.tour #salles::before{content:'';position:absolute;left:0;right:0;top:-24vh;height:24.5vh;background:linear-gradient(rgba(20,14,13,0),rgba(20,14,13,.55) 55%,var(--dk));pointer-events:none}
+#salles::before{content:'';position:absolute;left:0;right:0;top:-24vh;height:24.5vh;background:linear-gradient(rgba(20,14,13,0),rgba(20,14,13,.55) 55%,var(--dk));pointer-events:none}
 .ework .gilt img{aspect-ratio:auto}
 
 /* v26 · the booking card */
@@ -449,11 +449,6 @@ html.framed .fbar{padding-bottom:64px}
 html.framed .expo-bar{right:calc(var(--gut) + 150px)}
 </style>
 <script>try { if (window.self !== window.top) document.documentElement.classList.add('framed'); } catch(e){ document.documentElement.classList.add('framed'); }</script>
-<link rel="stylesheet" href="edition.css">
-<script>
-const tourMode = new URLSearchParams(location.search).get('visit') === '1' || ['#hero', '#antiquities', '#inside-hall'].includes(location.hash);
-document.documentElement.classList.toggle('tour', tourMode);
-</script>
 </head>
 <body>
 
@@ -471,31 +466,9 @@ document.documentElement.classList.toggle('tour', tourMode);
 <div id="peek" aria-hidden="true"><img alt=""></div>
 
 <main id="top">
-  <section class="edition" aria-labelledby="edition-title">
-    <div class="edition-spread">
-      <div class="edition-copy">
-        <p class="edition-label">Sculpture edition &nbsp;/&nbsp; Winter ’26</p>
-        <h1 id="edition-title">Marble <span>studies.</span></h1>
-        <p class="edition-note" id="study-note" aria-live="polite">Light catches the brow and leaves the carved eyes in shadow.</p>
-        <a class="edition-enter" href="?visit=1#antiquities">Visit the sculpture <span aria-hidden="true">↗</span></a>
-      </div>
-      <figure class="study-plate" id="study-plate">
-        <img class="visible" data-view="face" src="assets/studies/face.webp" width="1040" height="1240" fetchpriority="high" alt="Three-quarter view of the goddess’s face and carved hair">
-        <img data-view="figure" src="assets/studies/figure.webp" width="1040" height="1240" alt="The full standing figure with one arm lifted" aria-hidden="true">
-        <img data-view="folds" src="assets/studies/folds.webp" width="1040" height="1240" alt="Deep folds of the stone robe beneath the goddess’s hand" aria-hidden="true">
-        <figcaption><span>Draped Goddess</span><span>Marble · 2nd century BC</span></figcaption>
-      </figure>
-    </div>
-    <div class="study-index" role="group" aria-label="Choose a study">
-      <button type="button" aria-pressed="true" aria-controls="study-plate study-note" data-view="face"><span class="sequence">01 / 03</span><strong>The face</strong><img src="assets/studies/face.webp" alt=""></button>
-      <button type="button" aria-pressed="false" aria-controls="study-plate study-note" data-view="figure"><span class="sequence">02 / 03</span><strong>The figure</strong><img src="assets/studies/figure.webp" alt=""></button>
-      <button type="button" aria-pressed="false" aria-controls="study-plate study-note" data-view="folds"><span class="sequence">03 / 03</span><strong>The drapery</strong><img src="assets/studies/folds.webp" alt=""></button>
-    </div>
-  </section>
   <!-- one stage, four rooms: the éclat falls into the pool and we follow it under the water into the Salle des Antiques;
        a click on one of its paintings takes us up to that painting, on its own wall, where a blow tears it open onto the gallery -->
   <section class="scene" id="hero" data-look data-nowash style="--approach-vh:300;--len:calc((var(--approach-vh) + 1968) * 1vh)" aria-label="The Hall, the Antiquities Room, a painting, the Gallery, then one of its paintings opening onto another">
-    <span id="antiquities" tabindex="-1" aria-label="The Antiquities Room"></span>
     <span id="inside-hall" tabindex="-1" aria-label="Inside the Hall"></span>
     <div class="stage">
       <div class="room" data-room="hall" data-src="hall-seul-dev.html"><iframe title="The museum hall and its shard of light" tabindex="-1"></iframe></div>
@@ -533,8 +506,8 @@ document.documentElement.classList.toggle('tour', tourMode);
         <p class="body" data-rv style="--d:.2s">Lumière is a museum of art in three rooms, from Antiquity to the 19th century. Each room is a whole place, lit the way a real one is: by skylights, by lamps, by water. You walk in, you wander, you stop. Then the water, or a painting, opens onto the next.</p>
       </div>
       <div class="index">
-        <a class="idx" data-rv style="--d:0.00s" href="?visit=1#hero" data-peek="assets/landing/hall.jpg"><span class="n">(01)</span><h3>The Hall</h3><p>A shard of cut crystal hangs above a pool. It is waiting for you to turn it.</p><span class="d">5 min</span></a>
-        <a class="idx" data-rv style="--d:0.14s" href="?visit=1#antiquities" data-peek="assets/landing/sculpture.jpg"><span class="n">(02)</span><h3>The Antiquities Room</h3><p>A marble goddess at the centre of a damask rotunda, six paintings around her. One of them is a door.</p><span class="d">10 min</span></a>
+        <a class="idx" data-rv style="--d:0.00s" href="#hero" data-peek="assets/landing/hall.jpg"><span class="n">(01)</span><h3>The Hall</h3><p>A shard of cut crystal hangs above a pool. It is waiting for you to turn it.</p><span class="d">5 min</span></a>
+        <a class="idx" data-rv style="--d:0.14s" href="#hero" data-peek="assets/landing/sculpture.jpg"><span class="n">(02)</span><h3>The Antiquities Room</h3><p>A marble goddess at the centre of a damask rotunda, six paintings around her. One of them is a door.</p><span class="d">10 min</span></a>
         <a class="idx" data-rv style="--d:0.28s" href="#exposition" data-peek="assets/landing/galerie.jpg"><span class="n">(03)</span><h3>The Gallery</h3><p>Red damask, gilt frames and a skylight. Until 1 March, the exhibition Golden Hours.</p><span class="d">20 min</span></a>
         
       </div>
@@ -655,24 +628,6 @@ document.documentElement.classList.toggle('tour', tourMode);
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Painting"><button type="button" id="lbClose">Close</button><figure><img alt=""><figcaption></figcaption></figure></div>
 
 <script>
-const edition = document.querySelector('.edition');
-const studyNotes = {
-  face:document.getElementById('study-note').textContent,
-  figure:'One hand rises to the shoulder. The other gathers the robe against the standing figure.',
-  folds:'Follow the ridge of a fold down the robe. A narrow line of light gives the stone the weight of cloth.'
-};
-const studyButtons = edition.querySelectorAll('button[data-view]');
-studyButtons.forEach(button => button.addEventListener('click', () => {
-  const view = button.dataset.view;
-  for (const item of studyButtons) item.setAttribute('aria-pressed', String(item === button));
-  for (const plate of edition.querySelectorAll('.study-plate img')) {
-    const visible = plate.dataset.view === view;
-    plate.classList.toggle('visible', visible);
-    plate.setAttribute('aria-hidden', String(!visible));
-  }
-  document.getElementById('study-note').textContent = studyNotes[view];
-}));
-if (tourMode) document.querySelector('.nav .mark').href = './#top';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 
 /* ---------- the collection, as cartels ---------- */
@@ -776,7 +731,7 @@ document.querySelectorAll('.idx').forEach(r => { r.addEventListener('pointerente
 let px = 0, py = 0, pxs = 0, pys = 0; addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; });
 
 /* ---------- the limewash: a wall spreads out of the room's light; later an arch opens in that wall ---------- */
-const wash = document.getElementById('wash'), gl = tourMode && wash.getContext('webgl', { premultipliedAlpha:true, alpha:true, antialias:false });
+const wash = document.getElementById('wash'), gl = wash.getContext('webgl', { premultipliedAlpha:true, alpha:true, antialias:false });
 let washProg = null; const washU = {};
 if (gl){
   const vs = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
@@ -878,12 +833,9 @@ function load(r){
   });
   r.ifr.src = r.src;
 }
-if (tourMode) {
-  load(room('hall'));
-  if (location.hash === '#antiquities') load(room('sculpture'));
-  else setTimeout(() => load(room('sculpture')), 2500);
-  setTimeout(() => load(room('galerie')), 7000);
-}
+load(room('hall'));
+setTimeout(() => load(room('sculpture')), 2500);   // the Salle des Antiques loads behind the hall,
+setTimeout(() => load(room('galerie')), 7000);     // and the gallery behind that
 
 /* ---------- the hero's path, in authored scroll units ----------
    hall walk into the water · dissolve into the rotunda 432–479 · descend to the face and settle by 600 · look round, click a painting · 700–800 the camera
@@ -979,7 +931,6 @@ const black = document.getElementById('black'), nav = document.getElementById('n
 function tick(){
   const vh = innerHeight; let mode = 0, amt = 0, P = [0.5, 0.5], navLight = false;
   for (const s of scenes){
-    if (!tourMode && s === hero) continue;
     const r = s.el.getBoundingClientRect(), u = -r.top / Math.max(1, r.height - vh);
     const near = r.top < vh * 2.5 && r.bottom > -vh * 1.2, onScreen = r.top < vh && r.bottom > 0;
     const shown = onScreen && (!s.enter || u >= 0) && (u < 1 || s.nowash);   // before its arch opens and after the wash, the stage is plain wall
@@ -1001,7 +952,6 @@ function tick(){
   }
   drawWash(mode, amt, P);
   nav.classList.toggle('ink', !navLight);
-  nav.classList.toggle('paper', !tourMode && edition.getBoundingClientRect().bottom > 65);
   nav.classList.toggle('wine', [...document.querySelectorAll('.expo,.foot')].some(e => { const r = e.getBoundingClientRect(); return r.top < 60 && r.bottom > 60; }));
   for (const sc of scrubs){ const r = sc.el.getBoundingClientRect(), k = clamp((vh * 0.88 - r.top) / (r.height + vh * 0.35), 0, 1), n = sc.words.length;
     sc.words.forEach((w, i) => w.classList.toggle('on', k * n * 1.15 > i + 0.5)); }
@@ -1030,12 +980,8 @@ scenes.forEach(s => {
   "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
   "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
 }}</script>
-<script type="module">
-if (tourMode) {
-  import('./landing-toile.js?v=18');
-  import('./landing-toile.js?v=18&id=toile2&set=galerie&p=0');
-  import('./landing-toile.js?v=18&id=toile3&set=galerie&p=1&back=1');
-}
-</script>
+<script type="module" src="landing-toile.js?v=18"></script>
+<script type="module" src="landing-toile.js?v=18&id=toile2&set=galerie&p=0"></script>
+<script type="module" src="landing-toile.js?v=18&id=toile3&set=galerie&p=1&back=1"></script>
 </body>
 </html>
