@@ -1,0 +1,53 @@
+/* The winter issue pairs a printed contents page with a photographic plate. */
+html:not(.tour) #hero, .tour .edition { display:none }
+#antiquities { position:absolute; top:calc((var(--approach-vh) + 168) * 1vh) }
+.edition { --paper:#eee9df; --type:#252421; --red:#7b392e; color:var(--type); background:var(--paper); padding:86px var(--gut) 0 }
+.nav.paper { background:#eee9df; color:#252421; box-shadow:none; backdrop-filter:none }
+.nav.paper .pill.buy { color:#fff9ed; background:#2e302a; border-color:#2e302a }
+.nav.paper .pill.buy:hover { color:#252421; background:transparent }
+.edition-spread { max-width:1580px; margin:auto; display:grid; grid-template-columns:43% 57%; border-top:1px solid #ada99e }
+.edition-copy { display:flex; flex-direction:column; align-items:flex-start; padding:clamp(30px,5vh,64px) clamp(18px,3vw,54px) 30px 0 }
+.edition-label, .study-plate figcaption, .study-index .sequence { font:600 11px/1.3 var(--sans); letter-spacing:.13em; text-transform:uppercase }
+.edition-label { display:flex; align-items:center; gap:.8em; color:var(--red) }
+.edition-label::before { content:""; width:26px; height:2px; background:currentColor }
+.edition h1 { margin:auto 0; padding:25px 0; font:500 clamp(70px,min(8.7vw,15vh),155px)/.86 var(--sans); letter-spacing:-.077em }
+.edition h1 span { display:block }
+.edition-note { max-width:33ch; font:400 clamp(16px,1.3vw,21px)/1.4 var(--sans); text-wrap:pretty }
+.edition-enter { display:inline-flex; gap:20px; align-items:center; margin-top:22px; padding:6px 0; border-bottom:1px solid currentColor; font:600 14px/1.4 var(--sans) }
+.edition-enter:hover { color:var(--red) }
+.study-plate { position:relative; isolation:isolate; overflow:hidden; margin:0; height:clamp(425px,calc(100svh - 190px),880px); background:radial-gradient(ellipse at 66% 28%,#975744 0,#793f33 43%,#4d2927 100%); color:#fff5e4 }
+.study-plate img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .45s ease }
+.study-plate img.visible { opacity:1 }
+.study-plate img[data-view="face"], .study-plate img[data-view="folds"] { object-fit:cover; object-position:center 38% }
+.study-plate::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(0deg,#2d191b99,transparent 19%,transparent 87%,#2d191b27) }
+.study-plate figcaption { position:absolute; z-index:1; bottom:19px; left:22px; right:22px; display:flex; justify-content:space-between; gap:12px; text-shadow:0 1px 8px #321f1b }
+.study-index { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,3vw,44px); max-width:1580px; margin:auto; padding:20px 0 clamp(20px,3vh,42px) }
+.study-index button { color:inherit; appearance:none; border:none; border-top:1px solid #b9b4a9; background:none; text-align:left; padding:12px 0 0; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; cursor:pointer; font-family:inherit; position:relative }
+.study-index button[aria-pressed="true"]::before { content:""; position:absolute; top:-1px; left:0; right:0; height:3px; background:var(--red) }
+.study-index button:hover strong,.study-index button[aria-pressed="true"] .sequence { color:var(--red) }
+.study-index button strong { font-size:clamp(17px,1.6vw,25px); font-weight:500; letter-spacing:-.035em }
+.study-index .sequence { color:#6c6961; font-variant-numeric:tabular-nums }
+.study-index img { width:clamp(48px,6vw,85px); height:48px; object-fit:cover; object-position:50% 32%; background:#8f6653 }
+.edition :focus-visible { outline:2px solid var(--red); outline-offset:4px }
+@media (max-width:740px) {
+ .edition { padding-top:74px }
+ .edition-spread { grid-template-columns:1fr }
+ .edition-copy { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px 14px; padding:19px 0 20px }
+ .edition-label { grid-column:1/-1; font-size:10px }
+ .edition h1 { grid-column:1/-1; padding:4px 0; font-size:clamp(48px,10.5vw,77px); line-height:.98 }
+ .edition h1 span { display:inline }
+ .edition-note { font-size:14px; max-width:28ch }
+ .edition-enter { gap:7px; margin:0; font-size:12px; text-align:right }
+ .study-plate { height:clamp(290px,55svh,580px) }
+ .study-plate figcaption { left:12px; right:12px; bottom:12px; font-size:9px }
+ .study-index { gap:12px; padding:14px 0 24px }
+ .study-index button { grid-template-columns:1fr; align-content:start; gap:5px; min-height:50px; padding-top:8px }
+ .study-index img { display:none }
+ .study-index .sequence { font-size:9px }
+ .study-index button strong { font-size:16px }
+}
+@media (max-width:385px) {
+ .edition-copy { grid-template-columns:1fr }
+ .edition-enter { justify-self:start }
+}
+@media (prefers-reduced-motion:reduce) { .study-plate img { transition:none } }
