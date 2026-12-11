@@ -3,44 +3,26 @@
 <head>
 <script>/* lum-bridge: orders from the landing by message, only when it cannot reach in (sandboxed host) */
 (function(){ if (window.parent === window) return; var P = window.parent, same = true; try { void P.document.body; } catch(e){ same = false; } if (same) return;
-  window.__bridged = true;
-  var rep = function(){ try { P.postMessage({ __lum:1, t:'state', sh:document.documentElement.scrollHeight, ih:innerHeight, ready:!!window.__ready, sc:!!window.__sc }, '*'); } catch(e){} };
-  addEventListener('message', function(e){ var m = e.data; if (e.source !== P || !m || m.__lum !== 1) return;
-    if (m.t === 'set') window[m.k] = m.v;
-    else if (m.t === 'scroll') window.scrollTo(0, m.y);
-    else if (m.t === 'run') { try { (new Function('return (' + m.src + ')'))().apply(null, [window].concat(m.args || [])); } catch(err){ console.warn('lum-bridge', err); } }
-    else if (m.t === 'call') { var p = m.path.split('.'), fn = p.pop(), o = window; p.forEach(function(k){ o = o && o[k]; }); if (o && typeof o[fn] === 'function') o[fn].apply(o, m.args || []); }
-    else if (m.t === 'ev') { var c = document.getElementById('gl') || document.querySelector('canvas'); if (!c) return; var Ev = m.type === 'dblclick' ? MouseEvent : PointerEvent;
-      c.dispatchEvent(new Ev(m.type, { clientX:m.x, clientY:m.y, pointerId:m.pid, pointerType:m.ptype, button:m.button, buttons:m.buttons, bubbles:true, cancelable:true })); }
-    rep(); });
-  setInterval(rep, 300); addEventListener('load', rep); addEventListener('resize', rep); rep();
-})();
-</script>
+window.__bridged = true;
+var rep = function(){ try { P.postMessage({ __lum:1, t:'state', sh:document.documentElement.scrollHeight, ih:innerHeight, ready:!!window.__ready, sc:!!window.__sc }, '*'); } catch(e){} };
+addEventListener('message', function(e){ var m = e.data; if (e.source !== P || !m || m.__lum !== 1) return;
+if (m.t === 'set') window[m.k] = m.v;
+else if (m.t === 'scroll') window.scrollTo(0, m.y);
+else if (m.t === 'run') { try { (new Function('return (' + m.src + ')'))().apply(null, [window].concat(m.args || [])); } catch(err){ console.warn('lum-bridge', err); } }
+else if (m.t === 'call') { var p = m.path.split('.'), fn = p.pop(), o = window; p.forEach(function(k){ o = o && o[k]; }); if (o && typeof o[fn] === 'function') o[fn].apply(o, m.args || []); }
+else if (m.t === 'ev') { var c = document.getElementById('gl') || document.querySelector('canvas'); if (!c) return; var Ev = m.type === 'dblclick' ? MouseEvent : PointerEvent;
+c.dispatchEvent(new Ev(m.type, { clientX:m.x, clientY:m.y, pointerId:m.pid, pointerType:m.ptype, button:m.button, buttons:m.buttons, bubbles:true, cancelable:true })); }
+rep(); });
+setInterval(rep, 300); addEventListener('load', rep); addEventListener('resize', rep); rep();
+})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lumière — la galerie</title>
 <meta name="description" content="Salle 3 du musée de lumière : une galerie de toiles sous verrière.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--fg:#f1ece4;--dim:rgba(241,236,228,.62);--sans:"Hanken Grotesk",system-ui,sans-serif;--gut:clamp(18px,3.4vw,48px)}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#0b0607;color:var(--fg);-webkit-font-smoothing:antialiased}
-canvas#gl{position:fixed;inset:0;display:block;z-index:0}
-#track{height:520vh}
-.ui{position:fixed;z-index:3;pointer-events:none;text-shadow:0 1px 18px rgba(0,0,0,.65)}
-.mark{top:28px;left:var(--gut);font:400 16px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase}
-.where{top:28px;right:var(--gut);font:400 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:rgba(240,229,215,.78)}
-.hero{left:var(--gut);bottom:clamp(30px,7vh,70px);transition:opacity .2s linear}
-.hero h1{font:300 clamp(40px,6.4vw,96px)/.98 var(--sans);letter-spacing:-.02em}
-.hero p{margin-top:20px;font:400 14px/1.6 var(--sans);letter-spacing:.07em;color:rgba(240,229,215,.85)}
-.cue{left:50%;bottom:clamp(26px,5vh,48px);transform:translateX(-50%);display:grid;justify-items:center;gap:12px;font:400 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(240,229,215,.8)}
-.cue i{width:1px;height:44px;background:linear-gradient(rgba(240,229,215,.8),transparent);animation:cue 3s ease-in-out infinite}
-@keyframes cue{0%,100%{opacity:.3;transform:scaleY(.55);transform-origin:top}50%{opacity:1;transform:none}}
-#veil{position:fixed;inset:0;z-index:6;background:#0b0607;opacity:1;pointer-events:none;transition:opacity 1.6s ease}
-@media (max-width:767px){.where{display:none}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>:root{--fg:#f1ece4;--dim:rgba(241,236,228,.62);--serif:"Newsreader",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;--gut:clamp(18px,3.4vw,48px)}*{box-sizing:border-box;margin:0;padding:0}html,body{background:#0b0607;color:var(--fg);-webkit-font-smoothing:antialiased}canvas#gl{position:fixed;inset:0;display:block;z-index:0}#track{height:520vh}.ui{position:fixed;z-index:3;pointer-events:none;text-shadow:0 1px 18px rgba(0,0,0,.65)}.mark{top:28px;left:var(--gut);font:400 16px/1 var(--serif);letter-spacing:.32em;text-transform:uppercase}.where{top:28px;right:var(--gut);font:400 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(240,229,215,.78)}.hero{left:var(--gut);bottom:clamp(30px,7vh,70px);transition:opacity .2s linear}.hero h1{font:300 clamp(40px,6.4vw,96px)/.98 var(--serif);letter-spacing:-.02em}.hero p{margin-top:20px;font:400 14px/1.6 var(--mono);letter-spacing:.07em;color:rgba(240,229,215,.85)}.cue{left:50%;bottom:clamp(26px,5vh,48px);transform:translateX(-50%);display:grid;justify-items:center;gap:12px;font:400 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(240,229,215,.8)}.cue i{width:1px;height:44px;background:linear-gradient(rgba(240,229,215,.8),transparent);animation:cue 3s ease-in-out infinite}@keyframes cue{0%,100%{opacity:.3;transform:scaleY(.55);transform-origin:top}50%{opacity:1;transform:none}}#veil{position:fixed;inset:0;z-index:6;background:#0b0607;opacity:1;pointer-events:none;transition:opacity 1.6s ease}@media (max-width:767px){.where{display:none}}</style>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -50,13 +32,11 @@ canvas#gl{position:fixed;inset:0;display:block;z-index:0}
 <div class="ui hero" id="hero"><h1>La galerie<br>des toiles.</h1><p>Vingt-quatre toiles sous la verrière · avancez lentement</p></div>
 <div class="ui cue" id="cue">Défiler pour avancer · glisser pour regarder<i></i></div>
 <div id="veil"></div>
-
 <script type="importmap">{"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
   "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
 }}</script>
-<script type="module">
-import * as THREE from 'three';
+<script type="module">import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -67,9 +47,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-
 const SS = THREE.MathUtils.smoothstep, lerp = THREE.MathUtils.lerp;
-
 /* ---------- plan (metres) ---------- */
 const HW = 5.0;            // half width of the gallery
 const ZF = 9.0, ZE = -20;  // entrance, end wall (with the doorway)
@@ -77,7 +55,6 @@ const HC = 6.4;            // cornice height
 const HT = 8.2;            // ceiling (laylight) height
 const LAY = 2.9;           // half width of the laylight
 const DOOR = { w:1.35, h:4.3 }, ROOM2 = 7.0, WT = 0.5, VEST = 3.0;   // + wall thickness at the doors, depth of the antechamber   // doorway half width / height, depth of the room behind
-
 /* ---------- renderer ---------- */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
@@ -85,225 +62,214 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.72;
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b0607');
 const camera = new THREE.PerspectiveCamera(52, 16 / 10, 0.05, 80);
-
 /* ---------- the hanging: which canvas goes where (sizes from the image ratios) ---------- */
 const SIZES = { t1:[1024,683], t2:[768,1024], t3:[1024,768], t4:[1024,683], t5:[1024,1024], t6:[768,1024], t7:[1024,683], t8:[1024,576],
-  sa1:[1001,768], sa2:[997,768], sa3:[997,788], sa4:[1006,788], sb1:[1023,728], sb2:[1024,720], sb3:[1024,738], sb4:[1024,726],
-  sc1:[962,717], sc2:[959,717], sc3:[975,720], sc4:[970,720], sd1:[1019,727], sd2:[1020,727], sd3:[1018,733], sd4:[1018,733] };
+sa1:[1001,768], sa2:[997,768], sa3:[997,788], sa4:[1006,788], sb1:[1023,728], sb2:[1024,720], sb3:[1024,738], sb4:[1024,726],
+sc1:[962,717], sc2:[959,717], sc3:[975,720], sc4:[970,720], sd1:[1019,727], sd2:[1020,727], sd3:[1018,733], sd4:[1018,733] };
 const HANG = [
-  // side, row y (centre), height of the canvas, names (along the wall from the entrance to the end)
-  { side:-1, y:2.3, h:1.86, list:['t1', 't2', 'sb1', 't3', 'sa1', 'sc1', 't4'] },
-  { side:-1, y:4.72, h:1.4, list:['sb2', 'sc2', 'sd2', 'sa3', 'sb3', 'sc3', 'sd4', 't5~'] },
-  { side:1, y:2.3, h:1.86, list:['t7', 't6', 'sb4', 't5', 'sa2', 'sd1', 'sc4'] },
-  { side:1, y:4.72, h:1.4, list:['sb2~', 'sc3~', 'sd3', 'sa4', 'sb1~', 'sc2~', 'sd2~', 't1~'] },
+{ side:-1, y:2.3, h:1.86, list:['t1', 't2', 'sb1', 't3', 'sa1', 'sc1', 't4'] },
+{ side:-1, y:4.72, h:1.4, list:['sb2', 'sc2', 'sd2', 'sa3', 'sb3', 'sc3', 'sd4', 't5~'] },
+{ side:1, y:2.3, h:1.86, list:['t7', 't6', 'sb4', 't5', 'sa2', 'sd1', 'sc4'] },
+{ side:1, y:4.72, h:1.4, list:['sb2~', 'sc3~', 'sd3', 'sa4', 'sb1~', 'sc2~', 'sd2~', 't1~'] },
 ];
 const ZA = 6.6, ZB = -18.4;   // the hung stretch of each side wall
 const PAINT = [];             // {name, w, h, pos:Vector3, n:Vector3 (out of the wall), rotY}
 HANG.forEach(row => {
-  const key = k => k.replace('~', ''); const ws = row.list.map(k => row.h * SIZES[key(k)][0] / SIZES[key(k)][1]);
-  const sum = ws.reduce((a, b) => a + b, 0), gap = (ZA - ZB - sum) / (row.list.length + 1);
-  let z = ZA - gap;
-  row.list.forEach((k, i) => {
-    const w = ws[i]; const zc = z - w / 2; z -= w + gap;
-    PAINT.push({ name:k, w, h:row.h, pos:new THREE.Vector3(row.side * (HW - 0.06), row.y, zc), n:new THREE.Vector3(-row.side, 0, 0), rotY:row.side * -Math.PI / 2 });
-  });
+const key = k => k.replace('~', ''); const ws = row.list.map(k => row.h * SIZES[key(k)][0] / SIZES[key(k)][1]);
+const sum = ws.reduce((a, b) => a + b, 0), gap = (ZA - ZB - sum) / (row.list.length + 1);
+let z = ZA - gap;
+row.list.forEach((k, i) => {
+const w = ws[i]; const zc = z - w / 2; z -= w + gap;
+PAINT.push({ name:k, w, h:row.h, pos:new THREE.Vector3(row.side * (HW - 0.06), row.y, zc), n:new THREE.Vector3(-row.side, 0, 0), rotY:row.side * -Math.PI / 2 });
 });
-// end wall, either side of the doorway, and the great canvas in the room behind
+});
 [['sa3~', -3.2, 2.2], ['sc1~', -3.2, 4.3], ['sa1~', 3.2, 2.2], ['sd4~', 3.2, 4.3]].forEach(([k, x, y]) => { const n = k.replace('~', ''), h = 1.1;
-  PAINT.push({ name:k, w:h * SIZES[n][0] / SIZES[n][1], h, pos:new THREE.Vector3(x, y, ZE + 0.06), n:new THREE.Vector3(0, 0, 1), rotY:0 }); });
+PAINT.push({ name:k, w:h * SIZES[n][0] / SIZES[n][1], h, pos:new THREE.Vector3(x, y, ZE + 0.06), n:new THREE.Vector3(0, 0, 1), rotY:0 }); });
 PAINT.push({ name:'t8', w:2.5, h:2.5 * 576 / 1024, pos:new THREE.Vector3(0, 2.05, ZE - ROOM2 + 0.06), n:new THREE.Vector3(0, 0, 1), rotY:0, hero:true });
 PAINT.push({ name:'t6~', w:1.6 * 768 / 1024, h:1.6, pos:new THREE.Vector3(0, 2.25, ZF + VEST - 0.06), n:new THREE.Vector3(0, 0, -1), rotY:Math.PI });   // a portrait at the end of the antechamber
 [['sc4~', -3.15], ['sd3~', 3.15]].forEach(([k, x]) => { const n = k.replace('~', ''), h = 1.2;   // two smaller canvases either side of it, glimpsed through the door
-  PAINT.push({ name:k, w:h * SIZES[n][0] / SIZES[n][1], h, pos:new THREE.Vector3(x, 2.1, ZE - ROOM2 + 0.06), n:new THREE.Vector3(0, 0, 1), rotY:0 }); });
-
-// one picture light above each canvas: where it sits and where it aims
+PAINT.push({ name:k, w:h * SIZES[n][0] / SIZES[n][1], h, pos:new THREE.Vector3(x, 2.1, ZE - ROOM2 + 0.06), n:new THREE.Vector3(0, 0, 1), rotY:0 }); });
 const LAMPS = PAINT.map(p => ({ pos:p.pos.clone().add(new THREE.Vector3(0, p.h / 2 + 0.32, 0)).addScaledVector(p.n, 0.34), p }));
 const NL = LAMPS.length;
 const lampU = {
-  uLP:{ value:LAMPS.map(l => l.pos.clone()) },
-  uLD:{ value:LAMPS.map(l => new THREE.Vector4(l.p.n.x, l.p.n.z, l.p.hero ? 3.6 : l.p.w * 0.5 + 0.25, l.p.h + (l.p.hero ? 1.6 : 0.7))) },   // wall normal xz, half width, reach down
-  uLC:{ value:LAMPS.map(l => new THREE.Color('#ffe2c2').multiplyScalar(l.p.hero ? 3.0 : 2.3)) },
+uLP:{ value:LAMPS.map(l => l.pos.clone()) },
+uLD:{ value:LAMPS.map(l => new THREE.Vector4(l.p.n.x, l.p.n.z, l.p.hero ? 3.6 : l.p.w * 0.5 + 0.25, l.p.h + (l.p.hero ? 1.6 : 0.7))) },   // wall normal xz, half width, reach down
+uLC:{ value:LAMPS.map(l => new THREE.Color('#ffe2c2').multiplyScalar(l.p.hero ? 3.0 : 2.3)) },
 };
 const LIGHT_GLSL = `
-  uniform vec3 uLP[${NL}]; uniform vec4 uLD[${NL}]; uniform vec3 uLC[${NL}];
-  float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
-    return mix(mix(hsh(i), hsh(i+vec2(1,0)), f.x), mix(hsh(i+vec2(0,1)), hsh(i+vec2(1,1)), f.x), f.y); }
-  float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ s += a * vn(p); p *= 2.03; a *= 0.5; } return s; }
-  float bsd(vec2 p, vec2 c, vec2 h){ vec2 d = abs(p - c) - h; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
-  float doorSD(vec2 q){   // |x|, y on an end wall: distance to the doorcase's outline
-    return min(min(bsd(q, vec2(0.0, ${((DOOR.h + 0.27) / 2).toFixed(3)}), vec2(${(DOOR.w + 0.27).toFixed(3)}, ${((DOOR.h + 0.27) / 2).toFixed(3)})),
-                   bsd(q, vec2(${(DOOR.w + 0.67).toFixed(3)}, 2.29), vec2(0.27, 2.29))), bsd(q, vec2(0.0, 5.0), vec2(${(DOOR.w + 0.67 + 0.24 + 0.32).toFixed(3)}, 0.42))); }
-  // the room's light at a point: the laylight above (soft, from the ceiling) and the picture lights' pools on the walls
-  vec3 roomLightK(vec3 P, vec3 N, float ks){
-    float up = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
-    vec3 sky = vec3(0.98, 0.95, 0.9) * (0.29 + 0.26 * smoothstep(0.5, ${HC.toFixed(1)}, P.y) + 0.35 * up * step(0.5, N.y));   // daylight from the laylight, strongest high up
-    vec3 acc = sky * ks; float shade = 1.0;
-    for (int i = 0; i < ${NL}; i++){
-      vec3 L = uLP[i] - P; vec2 wn = uLD[i].xy;
-      float facing = max(dot(N.xz, wn), 0.0) * step(0.5, abs(dot(N.xz, wn)));
-      float dWall = abs(dot(L.xz, wn));                      // distance from the lamp's wall plane
-      vec2 side = vec2(-wn.y, wn.x); float lat = abs(dot(L.xz, side));
-      float below = L.y;                                     // how far under the lamp
-      float pool = exp(-pow(lat / uLD[i].z, 4.0)) * smoothstep(-0.7, 0.3, below) * (1.0 - smoothstep(uLD[i].w * 0.35, uLD[i].w * 1.0, below));   // one smooth ramp: a halo above the lamp into the pool below
-      acc += uLC[i] * pool * facing * (1.0 - smoothstep(0.3, 1.2, dWall)) * 1.35;
-      { float fh = uLD[i].w - 0.7, hw = uLD[i].z - 0.25 + 0.2, hh = fh * 0.5 + 0.2;
-        vec3 C = uLP[i] - vec3(wn.x, 0.0, wn.y) * 0.34 - vec3(0.0, fh * 0.5 + 0.32 + 0.045, 0.0); vec3 D = P - C;
-        float sd = length(max(vec2(abs(dot(D.xz, side)) - hw, abs(D.y) - hh), 0.0));
-        shade = min(shade, 1.0 - 0.6 * (1.0 - smoothstep(0.0, 0.16, sd)) * facing * (1.0 - smoothstep(0.08, 0.4, dWall - 0.34))); }
-    }
-    return acc * shade;
-  }
-  vec3 roomLight(vec3 P, vec3 N){ return roomLightK(P, N, 1.0); }`;
-
+uniform vec3 uLP[${NL}]; uniform vec4 uLD[${NL}]; uniform vec3 uLC[${NL}];
+float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+return mix(mix(hsh(i), hsh(i+vec2(1,0)), f.x), mix(hsh(i+vec2(0,1)), hsh(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ s += a * vn(p); p *= 2.03; a *= 0.5; } return s; }
+float bsd(vec2 p, vec2 c, vec2 h){ vec2 d = abs(p - c) - h; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
+float doorSD(vec2 q){   // |x|, y on an end wall: distance to the doorcase's outline
+return min(min(bsd(q, vec2(0.0, ${((DOOR.h + 0.27) / 2).toFixed(3)}), vec2(${(DOOR.w + 0.27).toFixed(3)}, ${((DOOR.h + 0.27) / 2).toFixed(3)})),
+bsd(q, vec2(${(DOOR.w + 0.67).toFixed(3)}, 2.29), vec2(0.27, 2.29))), bsd(q, vec2(0.0, 5.0), vec2(${(DOOR.w + 0.67 + 0.24 + 0.32).toFixed(3)}, 0.42))); }
+vec3 roomLightK(vec3 P, vec3 N, float ks){
+float up = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+vec3 sky = vec3(0.98, 0.95, 0.9) * (0.29 + 0.26 * smoothstep(0.5, ${HC.toFixed(1)}, P.y) + 0.35 * up * step(0.5, N.y));   // daylight from the laylight, strongest high up
+vec3 acc = sky * ks; float shade = 1.0;
+for (int i = 0; i < ${NL}; i++){
+vec3 L = uLP[i] - P; vec2 wn = uLD[i].xy;
+float facing = max(dot(N.xz, wn), 0.0) * step(0.5, abs(dot(N.xz, wn)));
+float dWall = abs(dot(L.xz, wn));                      // distance from the lamp's wall plane
+vec2 side = vec2(-wn.y, wn.x); float lat = abs(dot(L.xz, side));
+float below = L.y;                                     // how far under the lamp
+float pool = exp(-pow(lat / uLD[i].z, 4.0)) * smoothstep(-0.7, 0.3, below) * (1.0 - smoothstep(uLD[i].w * 0.35, uLD[i].w * 1.0, below));   // one smooth ramp: a halo above the lamp into the pool below
+acc += uLC[i] * pool * facing * (1.0 - smoothstep(0.3, 1.2, dWall)) * 1.35;
+{ float fh = uLD[i].w - 0.7, hw = uLD[i].z - 0.25 + 0.2, hh = fh * 0.5 + 0.2;
+vec3 C = uLP[i] - vec3(wn.x, 0.0, wn.y) * 0.34 - vec3(0.0, fh * 0.5 + 0.32 + 0.045, 0.0); vec3 D = P - C;
+float sd = length(max(vec2(abs(dot(D.xz, side)) - hw, abs(D.y) - hh), 0.0));
+shade = min(shade, 1.0 - 0.6 * (1.0 - smoothstep(0.0, 0.16, sd)) * facing * (1.0 - smoothstep(0.08, 0.4, dWall - 0.34))); }
+}
+return acc * shade;
+}
+vec3 roomLight(vec3 P, vec3 N){ return roomLightK(P, N, 1.0); }`;
 /* ---------- materials ---------- */
 const damTex = new THREE.TextureLoader().load('assets/galerie/damask.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; });
 damTex.colorSpace = THREE.SRGBColorSpace; damTex.wrapS = damTex.wrapT = THREE.RepeatWrapping;
 function wallMat(base, weave = 1.0, cof = 0.0){
-  return new THREE.ShaderMaterial({
-    uniforms:{ ...lampU, uBase:{ value:new THREE.Color(base) }, uWeave:{ value:weave }, uCof:{ value:cof }, uDam:{ value:damTex } },
-    vertexShader:`varying vec3 vW, vN; void main(){
-      #ifdef USE_INSTANCING
-      vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
-      #else
-      vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal);
-      #endif
-      vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader:`uniform vec3 uBase; uniform float uWeave, uCof; uniform sampler2D uDam; varying vec3 vW, vN;
-      ${LIGHT_GLSL}
-      void main(){
-        vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec2 q = abs(N.x) > 0.5 ? vW.zy : (abs(N.y) > 0.5 ? vW.xz : vW.xy);
-        float weave = (sin(q.x * 900.0) * sin(q.y * 900.0)) * 0.5 + 0.5;          // damask/silk fabric: fine weave, soft mottling
-        float m = fbm(q * 1.3) * 0.6 + fbm(q * 9.0) * 0.4;
-        vec3 alb = uBase * (0.86 + 0.24 * m) * mix(1.0, 0.94 + 0.08 * weave, uWeave);
-        float satin = 0.0;
-        if (uWeave > 0.5){ vec3 dam = texture2D(uDam, q / 1.1).rgb; float dl = dot(dam, vec3(0.3, 0.59, 0.11));   // silk damask
-          dam = mix(vec3(dl), dam, 0.5); dam = mix(dam, vec3(0.16, 0.045, 0.035), 0.5); alb = dam * 0.62 * (0.93 + 0.1 * m) * (0.96 + 0.05 * weave); satin = smoothstep(0.08, 0.125, dl); }
-        if (uCof > 0.5){                                                 // coffers in the cove: recessed squares with a rosette
-          vec2 c = uCof > 1.5 ? vec2(vW.z / 1.45, (abs(vW.x) - ${LAY.toFixed(2)}) / 0.62) : vec2(vW.z / 1.45, (vW.y - ${(HC + 0.42).toFixed(2)}) / 0.6); vec2 f = fract(c) - 0.5;
-          float rim = smoothstep(0.36, 0.42, max(abs(f.x), abs(f.y))), inner = 1.0 - smoothstep(0.26, 0.34, max(abs(f.x), abs(f.y)));
-          float rose = 1.0 - smoothstep(0.07, 0.11, length(f) - 0.02 * sin(atan(f.y, f.x) * 8.0));
-          float ao = smoothstep(0.26, 0.36, max(abs(f.x), abs(f.y))) * (1.0 - rim);
-          alb *= mix(1.0, 0.5, ao) * (1.0 + 0.45 * rose) * mix(1.0, 0.72, inner * (1.0 - rose)) * mix(0.9, 1.08, rim); }
-        if (uCof > 2.5){ float v = fbm(q * vec2(1.5, 7.0)); alb *= 0.93 + 0.05 * smoothstep(0.3, 0.7, sin(q.y * 26.0 + v * 7.0) * 0.5 + 0.5) + 0.07 * fbm(q * 18.0);
-          alb *= 1.0 - 0.18 * smoothstep(0.8, 0.88, fbm(q * 34.0)); }   // travertine: bands and pits
-        vec3 RL = roomLightK(vW, N, uWeave > 0.5 ? 0.85 : 1.0) + vec3(1.0, 0.85, 0.66) * 0.42 * uWeave * max(N.z, 0.0) * smoothstep(${(ZE + 7).toFixed(1)}, ${(ZE + 0.5).toFixed(1)}, vW.z) * smoothstep(${(ZE - ROOM2 - 0.5).toFixed(1)}, ${(ZE - ROOM2 + 0.5).toFixed(1)}, vW.z + 0.0) ; vec3 col = alb * RL;
-        if (uCof > 2.5) col += alb * vec3(1.0, 0.92, 0.8) * 0.32 * (0.5 + 0.5 * max(N.z, 0.0));   // the end wall takes the laylight
-        { vec3 V = normalize(cameraPosition - vW); float gr = pow(1.0 - max(dot(N, V), 0.0), 2.0); col += alb * RL * satin * (0.25 + gr * 0.9); }   // the satin motifs take the light
-        col += alb * (1.0 - uWeave) * step(uCof, 0.5) * vec3(1.0, 0.92, 0.8) * 0.55 * smoothstep(${(HC - 0.6).toFixed(2)}, ${(HC + 0.5).toFixed(2)}, vW.y);   // cornice in the laylight
-        if (uCof > 0.5) col *= vec3(1.1, 1.0, 0.88) * 1.25 * mix(0.42, 1.5, smoothstep(${(HC + 0.4).toFixed(2)}, ${HT.toFixed(2)}, vW.y)) * (uCof > 1.5 ? 1.25 : 1.0);   // the cove takes the laylight: bright near the glass, shaded at the cornice
-        col += alb * vec3(1.0, 0.8, 0.6) * 0.5 * smoothstep(${(ZF + 0.3).toFixed(2)}, ${(ZF + 1.8).toFixed(2)}, vW.z);   // the antechamber's own warm light
-        { float beyond = max(step(vW.z, ${(ZE - WT + 0.2).toFixed(2)}), step(${(ZF + 0.3).toFixed(2)}, vW.z));
-          col += alb * vec3(1.0, 0.9, 0.76) * uWeave * (0.16 + 0.3 * beyond) * smoothstep(1.8, ${HC.toFixed(2)}, vW.y) * (1.0 - abs(N.y)); }   // the skylight's soft wash, strongest under the cornice
-        if (min(abs(vW.z - ${ZE.toFixed(2)}), abs(vW.z - ${ZF.toFixed(2)})) < 0.06) col *= 1.0 - 0.42 * (1.0 - smoothstep(0.0, 0.14, doorSD(vec2(abs(vW.x), vW.y))));   // the doorcase shades the wall it stands on
-        col += alb * vec3(0.42, 0.27, 0.15) * (1.0 - smoothstep(0.0, 2.4, vW.y));   // warm bounce off the parquet
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-    side:THREE.DoubleSide,
-  });
+return new THREE.ShaderMaterial({
+uniforms:{ ...lampU, uBase:{ value:new THREE.Color(base) }, uWeave:{ value:weave }, uCof:{ value:cof }, uDam:{ value:damTex } },
+vertexShader:`varying vec3 vW, vN; void main(){
+#ifdef USE_INSTANCING
+vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+#else
+vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal);
+#endif
+vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+fragmentShader:`uniform vec3 uBase; uniform float uWeave, uCof; uniform sampler2D uDam; varying vec3 vW, vN;
+${LIGHT_GLSL}
+void main(){
+vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec2 q = abs(N.x) > 0.5 ? vW.zy : (abs(N.y) > 0.5 ? vW.xz : vW.xy);
+float weave = (sin(q.x * 900.0) * sin(q.y * 900.0)) * 0.5 + 0.5;          // damask/silk fabric: fine weave, soft mottling
+float m = fbm(q * 1.3) * 0.6 + fbm(q * 9.0) * 0.4;
+vec3 alb = uBase * (0.86 + 0.24 * m) * mix(1.0, 0.94 + 0.08 * weave, uWeave);
+float satin = 0.0;
+if (uWeave > 0.5){ vec3 dam = texture2D(uDam, q / 1.1).rgb; float dl = dot(dam, vec3(0.3, 0.59, 0.11));   // silk damask
+dam = mix(vec3(dl), dam, 0.5); dam = mix(dam, vec3(0.16, 0.045, 0.035), 0.5); alb = dam * 0.62 * (0.93 + 0.1 * m) * (0.96 + 0.05 * weave); satin = smoothstep(0.08, 0.125, dl); }
+if (uCof > 0.5){                                                 // coffers in the cove: recessed squares with a rosette
+vec2 c = uCof > 1.5 ? vec2(vW.z / 1.45, (abs(vW.x) - ${LAY.toFixed(2)}) / 0.62) : vec2(vW.z / 1.45, (vW.y - ${(HC + 0.42).toFixed(2)}) / 0.6); vec2 f = fract(c) - 0.5;
+float rim = smoothstep(0.36, 0.42, max(abs(f.x), abs(f.y))), inner = 1.0 - smoothstep(0.26, 0.34, max(abs(f.x), abs(f.y)));
+float rose = 1.0 - smoothstep(0.07, 0.11, length(f) - 0.02 * sin(atan(f.y, f.x) * 8.0));
+float ao = smoothstep(0.26, 0.36, max(abs(f.x), abs(f.y))) * (1.0 - rim);
+alb *= mix(1.0, 0.5, ao) * (1.0 + 0.45 * rose) * mix(1.0, 0.72, inner * (1.0 - rose)) * mix(0.9, 1.08, rim); }
+if (uCof > 2.5){ float v = fbm(q * vec2(1.5, 7.0)); alb *= 0.93 + 0.05 * smoothstep(0.3, 0.7, sin(q.y * 26.0 + v * 7.0) * 0.5 + 0.5) + 0.07 * fbm(q * 18.0);
+alb *= 1.0 - 0.18 * smoothstep(0.8, 0.88, fbm(q * 34.0)); }   // travertine: bands and pits
+vec3 RL = roomLightK(vW, N, uWeave > 0.5 ? 0.85 : 1.0) + vec3(1.0, 0.85, 0.66) * 0.42 * uWeave * max(N.z, 0.0) * smoothstep(${(ZE + 7).toFixed(1)}, ${(ZE + 0.5).toFixed(1)}, vW.z) * smoothstep(${(ZE - ROOM2 - 0.5).toFixed(1)}, ${(ZE - ROOM2 + 0.5).toFixed(1)}, vW.z + 0.0) ; vec3 col = alb * RL;
+if (uCof > 2.5) col += alb * vec3(1.0, 0.92, 0.8) * 0.32 * (0.5 + 0.5 * max(N.z, 0.0));   // the end wall takes the laylight
+{ vec3 V = normalize(cameraPosition - vW); float gr = pow(1.0 - max(dot(N, V), 0.0), 2.0); col += alb * RL * satin * (0.25 + gr * 0.9); }   // the satin motifs take the light
+col += alb * (1.0 - uWeave) * step(uCof, 0.5) * vec3(1.0, 0.92, 0.8) * 0.55 * smoothstep(${(HC - 0.6).toFixed(2)}, ${(HC + 0.5).toFixed(2)}, vW.y);   // cornice in the laylight
+if (uCof > 0.5) col *= vec3(1.1, 1.0, 0.88) * 1.25 * mix(0.42, 1.5, smoothstep(${(HC + 0.4).toFixed(2)}, ${HT.toFixed(2)}, vW.y)) * (uCof > 1.5 ? 1.25 : 1.0);   // the cove takes the laylight: bright near the glass, shaded at the cornice
+col += alb * vec3(1.0, 0.8, 0.6) * 0.5 * smoothstep(${(ZF + 0.3).toFixed(2)}, ${(ZF + 1.8).toFixed(2)}, vW.z);   // the antechamber's own warm light
+{ float beyond = max(step(vW.z, ${(ZE - WT + 0.2).toFixed(2)}), step(${(ZF + 0.3).toFixed(2)}, vW.z));
+col += alb * vec3(1.0, 0.9, 0.76) * uWeave * (0.16 + 0.3 * beyond) * smoothstep(1.8, ${HC.toFixed(2)}, vW.y) * (1.0 - abs(N.y)); }   // the skylight's soft wash, strongest under the cornice
+if (min(abs(vW.z - ${ZE.toFixed(2)}), abs(vW.z - ${ZF.toFixed(2)})) < 0.06) col *= 1.0 - 0.42 * (1.0 - smoothstep(0.0, 0.14, doorSD(vec2(abs(vW.x), vW.y))));   // the doorcase shades the wall it stands on
+col += alb * vec3(0.42, 0.27, 0.15) * (1.0 - smoothstep(0.0, 2.4, vW.y));   // warm bounce off the parquet
+gl_FragColor = vec4(col, 1.0);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,
+side:THREE.DoubleSide,
+});
 }
 const stoneMatDark = wallMat('#8e8170', 0.0, 3.0);
 const redMat = wallMat('#4e1717'), coveMat = wallMat('#e8d4ae', 0.0, 1.0), baseMat = wallMat('#355443', 0.0), plasterMat = wallMat('#d6c19c', 0.0), bandMat = wallMat('#e8d4ae', 0.0, 2.0), stoneMat = wallMat('#b9a98e', 0.0, 3.0), railMat = wallMat('#3a5040', 0.0);
-
 /* ---------- the room ---------- */
 const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); scene.add(m); return m; };
 const LEN = ZF - ZE;
-// side walls (inner faces) and baseboards
 [-1, 1].forEach(s => {
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(LEN, HC), redMat); w.rotation.y = -s * Math.PI / 2; w.position.set(s * HW, HC / 2, (ZF + ZE) / 2); scene.add(w);
-  box(0.05, 0.62, LEN, baseMat, s * (HW - 0.025), 0.31, (ZF + ZE) / 2); box(0.07, 0.05, LEN, railMat, s * (HW - 0.035), 0.64, (ZF + ZE) / 2);   // dark green dado and its rail
+const w = new THREE.Mesh(new THREE.PlaneGeometry(LEN, HC), redMat); w.rotation.y = -s * Math.PI / 2; w.position.set(s * HW, HC / 2, (ZF + ZE) / 2); scene.add(w);
+box(0.05, 0.62, LEN, baseMat, s * (HW - 0.025), 0.31, (ZF + ZE) / 2); box(0.07, 0.05, LEN, railMat, s * (HW - 0.035), 0.64, (ZF + ZE) / 2);   // dark green dado and its rail
 });
 /* ---------- the cornice and the cove: profiles swept along the walls ---------- */
 const GW = LAY - 0.25;            // half width of the laylight glass
 const COVE_D = HW - (LAY + 0.3);  // where the cove meets the flat ceiling, measured out from the wall
 function ornMat(base, mode, opt = {}){
-  return new THREE.ShaderMaterial({ side:THREE.DoubleSide,
-    uniforms:{ ...lampU, uBase:{ value:new THREE.Color(base) }, uMode:{ value:mode }, uCell:{ value:new THREE.Vector2(opt.cu || 0.5, opt.cz || 0.5) }, uSeg:{ value:opt.seg || 1 }, uWash:{ value:opt.wash || 0 } },
-    vertexShader:`attribute vec3 aT; attribute float aAO; varying vec3 vW, vN, vT; varying vec2 vUv; varying float vAO;
-      void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vT = mat3(modelMatrix) * aT; vUv = uv; vAO = aAO; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader:`uniform vec3 uBase; uniform int uMode; uniform vec2 uCell; uniform float uSeg, uWash; varying vec3 vW, vN, vT; varying vec2 vUv; varying float vAO;
-      ${LIGHT_GLSL}
-      float orn(vec2 uv){
-        if (uMode == 1){ vec2 f = fract(uv / uCell) - 0.5; float r = length(f), a = atan(f.y, f.x);   // a rosette in each coffer
-          float pet = 1.0 - smoothstep(0.0, 0.025, r - (0.085 + 0.03 * cos(a * 8.0)));
-          float vein = pet * (0.6 + 0.4 * cos(a * 16.0));
-          float boss = 1.0 - smoothstep(0.0, 0.015, r - 0.035);
-          float leaf = (1.0 - smoothstep(0.0, 0.02, r - (0.13 + 0.025 * cos(a * 4.0 + 0.785)))) * (1.0 - pet);
-          return vein * 0.6 + boss * 0.7 + leaf * 0.25; }
-        if (uMode == 2){ float x = fract(uv.y / 0.14) - 0.5, y = uv.x / uSeg - 0.52;          // egg and dart
-          float egg = 1.0 - smoothstep(0.75, 1.0, (x * x) / 0.09 + (y * y) / 0.16);
-          float shell = 1.0 - smoothstep(0.0, 0.06, abs(sqrt((x * x) / 0.13 + (y * y) / 0.2) - 1.0));
-          float dart = (1.0 - smoothstep(0.0, 0.05, abs(abs(x) - 0.5) - 0.01 * (1.0 - y))) * smoothstep(0.42, -0.2, y);
-          return egg * 0.9 + shell * 0.45 + dart * 0.55; }
-        if (uMode == 3){ float x = uv.y / 0.62, y = uv.x / uSeg; float k = floor(x), fx = fract(x);      // rinceaux: a waving stem, curls, leaves
-          float cy = 0.5 + 0.2 * sin(x * 6.2832);
-          float stem = 1.0 - smoothstep(0.0, 0.04, abs(y - cy));
-          float sd = mod(k, 2.0) < 0.5 ? 1.0 : -1.0; vec2 cc = vec2(0.5, 0.5 - sd * 0.16); vec2 dp = (vec2(fx, y) - cc) * vec2(1.6, 1.0);
-          float rr = length(dp), aa = atan(dp.y, dp.x) * sd;
-          float curl = (1.0 - smoothstep(0.0, 0.035, abs(rr - (0.05 + 0.03 * (aa + 3.1416) / 6.2832)))) * step(rr, 0.12);
-          float leaf = (1.0 - smoothstep(0.0, 0.05, length((vec2(fx, y) - vec2(0.12, 0.5 + sd * 0.2)) * vec2(2.2, 1.0)) - 0.07));
-          float bead = (1.0 - smoothstep(0.0, 0.02, abs(y - 0.06))) + (1.0 - smoothstep(0.0, 0.02, abs(y - 0.94)));
-          return max(max(stem, curl), leaf * 0.8) * 0.8 + bead * 0.4; }
-        return 0.0;
-      }
-      void main(){
-        vec3 N = normalize(vN); if (dot(N, cameraPosition - vW) < 0.0) N = -N;
-        vec3 T = vT - N * dot(vT, N); T = length(T) > 1e-4 ? normalize(T) : vec3(0.0, 1.0, 0.0); vec3 B = cross(N, T);
-        float h0 = orn(vUv), e = 0.003; float hu = orn(vUv + vec2(e, 0.0)) - h0, hv = orn(vUv + vec2(0.0, e)) - h0;
-        float relief = uMode == 0 ? 0.0 : (uMode == 1 ? 0.012 : 0.014);
-        vec3 Np = normalize(N - (T * hu + B * hv) * (relief / e));
-        vec2 qn = abs(N.x) > 0.5 ? vW.zy : (abs(N.y) > 0.5 ? vW.xz : vW.xy); float m = fbm(qn * 2.0) * 0.5 + fbm(qn * 7.0) * 0.5;
-        vec3 alb = uBase * (0.93 + 0.1 * m) * mix(0.8, 1.0, smoothstep(0.0, 0.5, h0 + (uMode == 0 ? 1.0 : 0.15)));
-        if (uMode == 1) alb = mix(alb, vec3(0.8, 0.56, 0.25), smoothstep(0.2, 0.55, h0) * 0.75);   // the rosettes gilded
-        // light: the room, a bounce off the honey parquet on what faces down, the laylight as a small area source
-        vec3 Lr = roomLight(vW, Np) * 0.9 + vec3(0.5, 0.33, 0.18) * max(-Np.y, 0.0) * 0.62;
-        vec2 gz = vW.z < ${(ZE - 0.3).toFixed(2)} ? vec2(${(ZE - ROOM2 + COVE_D + 0.15).toFixed(2)}, ${(ZE - WT - COVE_D - 0.15).toFixed(2)}) : vec2(${(ZE + COVE_D + 0.15).toFixed(2)}, ${(ZF - COVE_D - 0.15).toFixed(2)});
-        float eE = max(1.0 - smoothstep(gz.x - 0.2, gz.x + 0.8, vW.z), smoothstep(gz.y - 0.8, gz.y + 0.2, vW.z));   // at the ends the glass lies along x: sample along it
-        vec3 Ll = vec3(0.0);
-        for (int k = -1; k <= 1; k++){ vec3 g = vec3(mix(float(k) * ${(GW * 0.6).toFixed(2)}, clamp(vW.x + float(k) * 1.4, ${(-GW).toFixed(2)}, ${GW.toFixed(2)}), eE), ${(HT + 0.42).toFixed(2)}, clamp(vW.z, gz.x, gz.y)); vec3 l = g - vW; float d2 = dot(l, l); l /= sqrt(d2);
-          Ll += vec3(1.0, 0.93, 0.8) * max(dot(Np, l), 0.0) * max(l.y, 0.0) * 3.2 / (1.0 + d2); }
-        vec3 col = alb * (Lr + Ll) * vAO * (uMode == 1 ? mix(0.5, 0.86, smoothstep(${(HC + 0.8).toFixed(2)}, ${HT.toFixed(2)}, vW.y)) : 0.92);   // the ceiling falls off toward the cornice
-        col += alb * vec3(1.0, 0.92, 0.8) * uWash * (0.3 + 0.7 * max(dot(Np, normalize(vec3(0.0, ${(HT + 0.42).toFixed(2)} - vW.y, clamp(vW.z, gz.x, gz.y) - vW.z))), 0.0)) * vAO;   // stone under the laylight: lit from above and in front
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  });
+return new THREE.ShaderMaterial({ side:THREE.DoubleSide,
+uniforms:{ ...lampU, uBase:{ value:new THREE.Color(base) }, uMode:{ value:mode }, uCell:{ value:new THREE.Vector2(opt.cu || 0.5, opt.cz || 0.5) }, uSeg:{ value:opt.seg || 1 }, uWash:{ value:opt.wash || 0 } },
+vertexShader:`attribute vec3 aT; attribute float aAO; varying vec3 vW, vN, vT; varying vec2 vUv; varying float vAO;
+void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vT = mat3(modelMatrix) * aT; vUv = uv; vAO = aAO; gl_Position = projectionMatrix * viewMatrix * w; }`,
+fragmentShader:`uniform vec3 uBase; uniform int uMode; uniform vec2 uCell; uniform float uSeg, uWash; varying vec3 vW, vN, vT; varying vec2 vUv; varying float vAO;
+${LIGHT_GLSL}
+float orn(vec2 uv){
+if (uMode == 1){ vec2 f = fract(uv / uCell) - 0.5; float r = length(f), a = atan(f.y, f.x);   // a rosette in each coffer
+float pet = 1.0 - smoothstep(0.0, 0.025, r - (0.085 + 0.03 * cos(a * 8.0)));
+float vein = pet * (0.6 + 0.4 * cos(a * 16.0));
+float boss = 1.0 - smoothstep(0.0, 0.015, r - 0.035);
+float leaf = (1.0 - smoothstep(0.0, 0.02, r - (0.13 + 0.025 * cos(a * 4.0 + 0.785)))) * (1.0 - pet);
+return vein * 0.6 + boss * 0.7 + leaf * 0.25; }
+if (uMode == 2){ float x = fract(uv.y / 0.14) - 0.5, y = uv.x / uSeg - 0.52;          // egg and dart
+float egg = 1.0 - smoothstep(0.75, 1.0, (x * x) / 0.09 + (y * y) / 0.16);
+float shell = 1.0 - smoothstep(0.0, 0.06, abs(sqrt((x * x) / 0.13 + (y * y) / 0.2) - 1.0));
+float dart = (1.0 - smoothstep(0.0, 0.05, abs(abs(x) - 0.5) - 0.01 * (1.0 - y))) * smoothstep(0.42, -0.2, y);
+return egg * 0.9 + shell * 0.45 + dart * 0.55; }
+if (uMode == 3){ float x = uv.y / 0.62, y = uv.x / uSeg; float k = floor(x), fx = fract(x);      // rinceaux: a waving stem, curls, leaves
+float cy = 0.5 + 0.2 * sin(x * 6.2832);
+float stem = 1.0 - smoothstep(0.0, 0.04, abs(y - cy));
+float sd = mod(k, 2.0) < 0.5 ? 1.0 : -1.0; vec2 cc = vec2(0.5, 0.5 - sd * 0.16); vec2 dp = (vec2(fx, y) - cc) * vec2(1.6, 1.0);
+float rr = length(dp), aa = atan(dp.y, dp.x) * sd;
+float curl = (1.0 - smoothstep(0.0, 0.035, abs(rr - (0.05 + 0.03 * (aa + 3.1416) / 6.2832)))) * step(rr, 0.12);
+float leaf = (1.0 - smoothstep(0.0, 0.05, length((vec2(fx, y) - vec2(0.12, 0.5 + sd * 0.2)) * vec2(2.2, 1.0)) - 0.07));
+float bead = (1.0 - smoothstep(0.0, 0.02, abs(y - 0.06))) + (1.0 - smoothstep(0.0, 0.02, abs(y - 0.94)));
+return max(max(stem, curl), leaf * 0.8) * 0.8 + bead * 0.4; }
+return 0.0;
+}
+void main(){
+vec3 N = normalize(vN); if (dot(N, cameraPosition - vW) < 0.0) N = -N;
+vec3 T = vT - N * dot(vT, N); T = length(T) > 1e-4 ? normalize(T) : vec3(0.0, 1.0, 0.0); vec3 B = cross(N, T);
+float h0 = orn(vUv), e = 0.003; float hu = orn(vUv + vec2(e, 0.0)) - h0, hv = orn(vUv + vec2(0.0, e)) - h0;
+float relief = uMode == 0 ? 0.0 : (uMode == 1 ? 0.012 : 0.014);
+vec3 Np = normalize(N - (T * hu + B * hv) * (relief / e));
+vec2 qn = abs(N.x) > 0.5 ? vW.zy : (abs(N.y) > 0.5 ? vW.xz : vW.xy); float m = fbm(qn * 2.0) * 0.5 + fbm(qn * 7.0) * 0.5;
+vec3 alb = uBase * (0.93 + 0.1 * m) * mix(0.8, 1.0, smoothstep(0.0, 0.5, h0 + (uMode == 0 ? 1.0 : 0.15)));
+if (uMode == 1) alb = mix(alb, vec3(0.8, 0.56, 0.25), smoothstep(0.2, 0.55, h0) * 0.75);   // the rosettes gilded
+vec3 Lr = roomLight(vW, Np) * 0.9 + vec3(0.5, 0.33, 0.18) * max(-Np.y, 0.0) * 0.62;
+vec2 gz = vW.z < ${(ZE - 0.3).toFixed(2)} ? vec2(${(ZE - ROOM2 + COVE_D + 0.15).toFixed(2)}, ${(ZE - WT - COVE_D - 0.15).toFixed(2)}) : vec2(${(ZE + COVE_D + 0.15).toFixed(2)}, ${(ZF - COVE_D - 0.15).toFixed(2)});
+float eE = max(1.0 - smoothstep(gz.x - 0.2, gz.x + 0.8, vW.z), smoothstep(gz.y - 0.8, gz.y + 0.2, vW.z));   // at the ends the glass lies along x: sample along it
+vec3 Ll = vec3(0.0);
+for (int k = -1; k <= 1; k++){ vec3 g = vec3(mix(float(k) * ${(GW * 0.6).toFixed(2)}, clamp(vW.x + float(k) * 1.4, ${(-GW).toFixed(2)}, ${GW.toFixed(2)}), eE), ${(HT + 0.42).toFixed(2)}, clamp(vW.z, gz.x, gz.y)); vec3 l = g - vW; float d2 = dot(l, l); l /= sqrt(d2);
+Ll += vec3(1.0, 0.93, 0.8) * max(dot(Np, l), 0.0) * max(l.y, 0.0) * 3.2 / (1.0 + d2); }
+vec3 col = alb * (Lr + Ll) * vAO * (uMode == 1 ? mix(0.5, 0.86, smoothstep(${(HC + 0.8).toFixed(2)}, ${HT.toFixed(2)}, vW.y)) : 0.92);   // the ceiling falls off toward the cornice
+col += alb * vec3(1.0, 0.92, 0.8) * uWash * (0.3 + 0.7 * max(dot(Np, normalize(vec3(0.0, ${(HT + 0.42).toFixed(2)} - vW.y, clamp(vW.z, gz.x, gz.y) - vW.z))), 0.0)) * vAO;   // stone under the laylight: lit from above and in front
+gl_FragColor = vec4(col, 1.0);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,
+});
 }
 const SSj = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-// sweep a profile [[d, y], ...] (d = distance out from the wall) along a wall run
 function sweep(prof, mat, run, cof){
-  const Pp = []; let acc = 0; prof.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1]); Pp.push([p[0], p[1], acc]); });
-  const runL = run.a1 - run.a0, nA = cof ? Math.ceil(runL / cof.cz * cof.res) : 1;
-  const pos = [], nrm = [], tan = [], uv = [], ao = [], idx = [];
-  Pp.forEach(([d, y, u], i) => {
-    const pa = Pp[Math.max(0, i - 1)], pb = Pp[Math.min(Pp.length - 1, i + 1)]; let td = pb[0] - pa[0], ty = pb[1] - pa[1]; const tl = Math.hypot(td, ty); td /= tl; ty /= tl;
-    const nd = ty, ny = -td;
-    for (let j = 0; j <= nA; j++){ const a = run.a0 + runL * j / nA; let dd = d, yy = y, aoV = 1;
-      if (cof){ const fu = ((u / cof.cu) % 1 + 1) % 1, fv = (((a - run.a0) / cof.cz) % 1 + 1) % 1, k = Math.max(Math.abs(fu - 0.5), Math.abs(fv - 0.5));
-        const r1 = 1 - SSj(k, 0.31, 0.37), r2 = 1 - SSj(k, 0.22, 0.27), dep = cof.depth * (r1 * 0.65 + r2 * 0.35);
-        dd -= nd * dep; yy -= ny * dep; aoV = 1 - 0.5 * r1 * SSj(k, 0.2, 0.34) - 0.16 * r2 - 0.12 * r1; }
-      if (run.axis === 'z'){ pos.push(run.s * (HW - dd), yy, a); nrm.push(-run.s * nd, ny, 0); tan.push(-run.s * td, ty, 0); }
-      else { pos.push(a, yy, run.zw + run.dir * dd); nrm.push(0, ny, run.dir * nd); tan.push(0, ty, run.dir * td); }
-      uv.push(u, a - run.a0); ao.push(aoV); } });
-  for (let i = 0; i < Pp.length - 1; i++) for (let j = 0; j < nA; j++){ const q = i * (nA + 1) + j, w = q + nA + 1; idx.push(q, w, q + 1, q + 1, w, w + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('aT', new THREE.Float32BufferAttribute(tan, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aAO', new THREE.Float32BufferAttribute(ao, 1)); g.setIndex(idx);
-  if (cof) g.computeVertexNormals();
-  const m = new THREE.Mesh(g, mat); scene.add(m); return { mesh:m, len:acc };
+const Pp = []; let acc = 0; prof.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1]); Pp.push([p[0], p[1], acc]); });
+const runL = run.a1 - run.a0, nA = cof ? Math.ceil(runL / cof.cz * cof.res) : 1;
+const pos = [], nrm = [], tan = [], uv = [], ao = [], idx = [];
+Pp.forEach(([d, y, u], i) => {
+const pa = Pp[Math.max(0, i - 1)], pb = Pp[Math.min(Pp.length - 1, i + 1)]; let td = pb[0] - pa[0], ty = pb[1] - pa[1]; const tl = Math.hypot(td, ty); td /= tl; ty /= tl;
+const nd = ty, ny = -td;
+for (let j = 0; j <= nA; j++){ const a = run.a0 + runL * j / nA; let dd = d, yy = y, aoV = 1;
+if (cof){ const fu = ((u / cof.cu) % 1 + 1) % 1, fv = (((a - run.a0) / cof.cz) % 1 + 1) % 1, k = Math.max(Math.abs(fu - 0.5), Math.abs(fv - 0.5));
+const r1 = 1 - SSj(k, 0.31, 0.37), r2 = 1 - SSj(k, 0.22, 0.27), dep = cof.depth * (r1 * 0.65 + r2 * 0.35);
+dd -= nd * dep; yy -= ny * dep; aoV = 1 - 0.5 * r1 * SSj(k, 0.2, 0.34) - 0.16 * r2 - 0.12 * r1; }
+if (run.axis === 'z'){ pos.push(run.s * (HW - dd), yy, a); nrm.push(-run.s * nd, ny, 0); tan.push(-run.s * td, ty, 0); }
+else { pos.push(a, yy, run.zw + run.dir * dd); nrm.push(0, ny, run.dir * nd); tan.push(0, ty, run.dir * td); }
+uv.push(u, a - run.a0); ao.push(aoV); } });
+for (let i = 0; i < Pp.length - 1; i++) for (let j = 0; j < nA; j++){ const q = i * (nA + 1) + j, w = q + nA + 1; idx.push(q, w, q + 1, q + 1, w, w + 1); }
+const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+g.setAttribute('aT', new THREE.Float32BufferAttribute(tan, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aAO', new THREE.Float32BufferAttribute(ao, 1)); g.setIndex(idx);
+if (cof) g.computeVertexNormals();
+const m = new THREE.Mesh(g, mat); scene.add(m); return { mesh:m, len:acc };
 }
 const arc = (cx, cy, r0, r1, a0, a1, n) => { const o = []; for (let i = 0; i <= n; i++){ const a = a0 + (a1 - a0) * i / n; o.push([cx + r0 * Math.cos(a), cy + r1 * Math.sin(a)]); } return o; };
 const H = HC, PI2 = Math.PI / 2;
 const PROF = {
-  fillet:[[0, H - 0.34], [0.03, H - 0.34]], fascia:[[0.03, H - 0.34], [0.03, H - 0.24]], ovolo1:arc(0.03, H - 0.215, 0.025, 0.025, -PI2, 0, 8),
-  frieze:[[0.055, H - 0.215], [0.055, H + 0.2]], cavetto:arc(0.12, H + 0.2, -0.065, 0.07, 0, PI2, 10).map(([d, y]) => [d, y]),
-  dentband:[[0.12, H + 0.27], [0.12, H + 0.38]], step:[[0.12, H + 0.38], [0.15, H + 0.38]], egg:arc(0.15, H + 0.5, 0.12, 0.12, -PI2, 0, 14),
-  soffit:[[0.27, H + 0.5], [0.42, H + 0.5]], corona:[[0.42, H + 0.5], [0.42, H + 0.62]],
-  cyma:Array.from({ length:13 }, (_, i) => { const t = i / 12; return [0.42 + 0.18 * t, H + 0.62 + 0.18 * (0.5 - 0.5 * Math.cos(Math.PI * t))]; }),
-  lip:[[0.6, H + 0.8], [0.62, H + 0.8]],
-  cove:arc(COVE_D, H + 0.8, -(COVE_D - 0.62), HT - (H + 0.8), 0, PI2, 48),
+fillet:[[0, H - 0.34], [0.03, H - 0.34]], fascia:[[0.03, H - 0.34], [0.03, H - 0.24]], ovolo1:arc(0.03, H - 0.215, 0.025, 0.025, -PI2, 0, 8),
+frieze:[[0.055, H - 0.215], [0.055, H + 0.2]], cavetto:arc(0.12, H + 0.2, -0.065, 0.07, 0, PI2, 10).map(([d, y]) => [d, y]),
+dentband:[[0.12, H + 0.27], [0.12, H + 0.38]], step:[[0.12, H + 0.38], [0.15, H + 0.38]], egg:arc(0.15, H + 0.5, 0.12, 0.12, -PI2, 0, 14),
+soffit:[[0.27, H + 0.5], [0.42, H + 0.5]], corona:[[0.42, H + 0.5], [0.42, H + 0.62]],
+cyma:Array.from({ length:13 }, (_, i) => { const t = i / 12; return [0.42 + 0.18 * t, H + 0.62 + 0.18 * (0.5 - 0.5 * Math.cos(Math.PI * t))]; }),
+lip:[[0.6, H + 0.8], [0.62, H + 0.8]],
+cove:arc(COVE_D, H + 0.8, -(COVE_D - 0.62), HT - (H + 0.8), 0, PI2, 48),
 };
 PROF.egg = PROF.egg.map(([d, y]) => [d, y]);   // (convex quarter from the step out to the soffit)
 const IVORY = '#efd8ae';
@@ -314,244 +280,226 @@ const coveM = ornMat('#ecdcc0', 1, { cu:CU, cz:CZ });
 const BAND_W = COVE_D - (HW - GW - 0.1) < 0 ? (HW - GW - 0.1) - COVE_D : 0.8, BU = BAND_W;
 const bandM = ornMat('#f2d6a4', 1, { cu:BU, cz:CZ });
 [-1, 1].forEach(s => { const run = { axis:'z', s, a0:ZE, a1:ZF };
-  ['fillet', 'fascia', 'ovolo1', 'cavetto', 'dentband', 'step', 'soffit', 'corona', 'cyma', 'lip'].forEach(k => sweep(PROF[k], plainM, run));
-  sweep(PROF.frieze, friezeM, run); sweep(PROF.egg, eggM, run);
-  sweep(PROF.cove, coveM, run, { cu:CU, cz:CZ, res:12, depth:0.11 });
-  sweep([[COVE_D, HT], [COVE_D + BAND_W, HT]].flatMap(([d, y], i, a) => i ? Array.from({ length:24 }, (_, j) => [a[0][0] + (d - a[0][0]) * (j + 1) / 24, y]) : [[d, y]]), bandM, run, { cu:BU, cz:CZ, res:12, depth:0.08 });
-  // dentils
-  const dg = new THREE.BoxGeometry(0.08, 0.09, 0.06), pts = []; for (let z = ZE + 0.06; z < ZF; z += 0.11) pts.push(z);
-  const dent = new THREE.InstancedMesh(dg, plasterMat, pts.length), m4 = new THREE.Matrix4();
-  pts.forEach((z, i) => dent.setMatrixAt(i, m4.makeTranslation(s * (HW - 0.16), H + 0.325, z))); scene.add(dent);
+['fillet', 'fascia', 'ovolo1', 'cavetto', 'dentband', 'step', 'soffit', 'corona', 'cyma', 'lip'].forEach(k => sweep(PROF[k], plainM, run));
+sweep(PROF.frieze, friezeM, run); sweep(PROF.egg, eggM, run);
+sweep(PROF.cove, coveM, run, { cu:CU, cz:CZ, res:12, depth:0.11 });
+sweep([[COVE_D, HT], [COVE_D + BAND_W, HT]].flatMap(([d, y], i, a) => i ? Array.from({ length:24 }, (_, j) => [a[0][0] + (d - a[0][0]) * (j + 1) / 24, y]) : [[d, y]]), bandM, run, { cu:BU, cz:CZ, res:12, depth:0.08 });
+const dg = new THREE.BoxGeometry(0.08, 0.09, 0.06), pts = []; for (let z = ZE + 0.06; z < ZF; z += 0.11) pts.push(z);
+const dent = new THREE.InstancedMesh(dg, plasterMat, pts.length), m4 = new THREE.Matrix4();
+pts.forEach((z, i) => dent.setMatrixAt(i, m4.makeTranslation(s * (HW - 0.16), H + 0.325, z))); scene.add(dent);
 });
-// the full cornice and a coffered cove along one wall run (the ends of the gallery, the room behind)
 function cornice(run){
-  ['fillet', 'fascia', 'ovolo1', 'cavetto', 'dentband', 'step', 'soffit', 'corona', 'cyma', 'lip'].forEach(k => sweep(PROF[k], plainM, run));
-  sweep(PROF.frieze, friezeM, run); sweep(PROF.egg, eggM, run);
-  const L = run.a1 - run.a0, cz = L / Math.round(L / 0.6);
-  sweep(PROF.cove, ornMat('#ecdcc0', 1, { cu:CU, cz }), run, { cu:CU, cz, res:12, depth:0.11 });
-  sweep([[COVE_D - 0.02, HT], [COVE_D + 0.32, HT]], plainM, run.axis === 'x' ? { ...run, a0:-(HW - COVE_D), a1:HW - COVE_D } : run);   // a strip of flat ceiling out to the laylight's well
-  const zr = run.axis === 'z', dg = zr ? new THREE.BoxGeometry(0.08, 0.09, 0.06) : new THREE.BoxGeometry(0.06, 0.09, 0.08), pts = [];
-  for (let t = run.a0 + 0.06; t < run.a1; t += 0.11) pts.push(t);
-  const dent = new THREE.InstancedMesh(dg, plasterMat, pts.length), m4 = new THREE.Matrix4();
-  pts.forEach((t, i) => dent.setMatrixAt(i, zr ? m4.makeTranslation(run.s * (HW - 0.16), H + 0.325, t) : m4.makeTranslation(t, H + 0.325, run.zw + run.dir * 0.16))); scene.add(dent);
+['fillet', 'fascia', 'ovolo1', 'cavetto', 'dentband', 'step', 'soffit', 'corona', 'cyma', 'lip'].forEach(k => sweep(PROF[k], plainM, run));
+sweep(PROF.frieze, friezeM, run); sweep(PROF.egg, eggM, run);
+const L = run.a1 - run.a0, cz = L / Math.round(L / 0.6);
+sweep(PROF.cove, ornMat('#ecdcc0', 1, { cu:CU, cz }), run, { cu:CU, cz, res:12, depth:0.11 });
+sweep([[COVE_D - 0.02, HT], [COVE_D + 0.32, HT]], plainM, run.axis === 'x' ? { ...run, a0:-(HW - COVE_D), a1:HW - COVE_D } : run);   // a strip of flat ceiling out to the laylight's well
+const zr = run.axis === 'z', dg = zr ? new THREE.BoxGeometry(0.08, 0.09, 0.06) : new THREE.BoxGeometry(0.06, 0.09, 0.08), pts = [];
+for (let t = run.a0 + 0.06; t < run.a1; t += 0.11) pts.push(t);
+const dent = new THREE.InstancedMesh(dg, plasterMat, pts.length), m4 = new THREE.Matrix4();
+pts.forEach((t, i) => dent.setMatrixAt(i, zr ? m4.makeTranslation(run.s * (HW - 0.16), H + 0.325, t) : m4.makeTranslation(t, H + 0.325, run.zw + run.dir * 0.16))); scene.add(dent);
 }
 cornice({ axis:'x', zw:ZE, dir:1, a0:-HW, a1:HW }); cornice({ axis:'x', zw:ZF, dir:-1, a0:-HW, a1:HW });
 /* ---------- the doorcases: swept stone mouldings, fluted pilasters, a dentilled entablature, a panelled reveal ---------- */
-// sweep a profile [[o, d], ...] along a 2D path with mitred corners. o: out from the path (to its left), d: off the base plane.
-// The profile runs with the solid on its right; P = [toW(a, b, d) -> xyz, nW(a, b, d) -> direction]
 function mould(path, prof, P, aoF = () => 1, closed = false){
-  const [toW, nW] = P; prof = prof.filter((p, i) => !i || Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1]) > 1e-6);
-  if (closed){ let ar = 0; path.forEach((p, i) => { const q = path[(i + 1) % path.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (ar > 0) path = path.slice().reverse(); }
-  const U = [0]; for (let i = 1; i < prof.length; i++) U.push(U[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
-  const sN = []; for (let i = 0; i < prof.length - 1; i++){ const a = prof[i + 1][0] - prof[i][0], b = prof[i + 1][1] - prof[i][1], l = Math.hypot(a, b); sN.push([-b / l, a / l, a / l, b / l]); }
-  const rows = [];
-  prof.forEach(([o, d], i) => { const A = sN[Math.max(0, i - 1)], B = sN[Math.min(sN.length - 1, i)];
-    if (i > 0 && i < prof.length - 1 && A[0] * B[0] + A[1] * B[1] < 0.82){ rows.push({ o, d, u:U[i], n:A, brk:true }); rows.push({ o, d, u:U[i], n:B }); }
-    else { const no = A[0] + B[0], nd = A[1] + B[1], l = Math.hypot(no, nd) || 1, to = A[2] + B[2], td = A[3] + B[3], tl = Math.hypot(to, td) || 1; rows.push({ o, d, u:U[i], n:[no / l, nd / l, to / tl, td / tl] }); } });
-  const n = path.length, segs = closed ? n : n - 1;
-  const dirOf = k => { const p0 = path[k % n], p1 = path[(k + 1) % n], a = p1[0] - p0[0], b = p1[1] - p0[1], l = Math.hypot(a, b); return [a / l, b / l, l]; };
-  const pos = [], nrm = [], tan = [], uv = [], ao = [], idx = []; let vAcc = 0;
-  for (let k = 0; k < segs; k++){
-    const t = dirOf(k), q = [-t[1], t[0]];
-    const mit = nb => { if (!nb) return q; const q2 = [-nb[1], nb[0]]; let m = [q[0] + q2[0], q[1] + q2[1]]; const ml = Math.hypot(m[0], m[1]); m = [m[0] / ml, m[1] / ml]; const c = 1 / (m[0] * q[0] + m[1] * q[1]); return [m[0] * c, m[1] * c]; };
-    const m0 = mit(k > 0 || closed ? dirOf((k - 1 + segs) % segs) : null), m1 = mit(k < segs - 1 || closed ? dirOf((k + 1) % segs) : null);
-    const p0 = path[k], p1 = path[(k + 1) % n], base = pos.length / 3;
-    rows.forEach(r => [[p0, m0, vAcc], [p1, m1, vAcc + t[2]]].forEach(([p, m, v]) => {
-      pos.push(...toW(p[0] + m[0] * r.o, p[1] + m[1] * r.o, r.d)); nrm.push(...nW(q[0] * r.n[0], q[1] * r.n[0], r.n[1]));
-      tan.push(...nW(q[0] * r.n[2], q[1] * r.n[2], r.n[3])); uv.push(r.u, v); ao.push(aoF(r.o, r.d)); }));
-    const V = j => new THREE.Vector3(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2]);
-    for (let r = 0; r < rows.length - 1; r++){ if (rows[r].brk) continue; const a = base + r * 2, b = a + 1, c = a + 2, d = a + 3;
-      const f = new THREE.Vector3().subVectors(V(d), V(a)).cross(new THREE.Vector3().subVectors(V(c), V(b)));
-      const nn = new THREE.Vector3(nrm[a * 3] + nrm[d * 3], nrm[a * 3 + 1] + nrm[d * 3 + 1], nrm[a * 3 + 2] + nrm[d * 3 + 2]);
-      if (f.dot(nn) >= 0) idx.push(a, b, d, a, d, c); else idx.push(a, d, b, a, c, d); }
-    vAcc += t[2];
-  }
-  const g = new THREE.BufferGeometry(), F = (v, k) => new THREE.Float32BufferAttribute(v, k);
-  g.setAttribute('position', F(pos, 3)); g.setAttribute('normal', F(nrm, 3)); g.setAttribute('aT', F(tan, 3)); g.setAttribute('uv', F(uv, 2)); g.setAttribute('aAO', F(ao, 1)); g.setIndex(idx); return g;
+const [toW, nW] = P; prof = prof.filter((p, i) => !i || Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1]) > 1e-6);
+if (closed){ let ar = 0; path.forEach((p, i) => { const q = path[(i + 1) % path.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (ar > 0) path = path.slice().reverse(); }
+const U = [0]; for (let i = 1; i < prof.length; i++) U.push(U[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
+const sN = []; for (let i = 0; i < prof.length - 1; i++){ const a = prof[i + 1][0] - prof[i][0], b = prof[i + 1][1] - prof[i][1], l = Math.hypot(a, b); sN.push([-b / l, a / l, a / l, b / l]); }
+const rows = [];
+prof.forEach(([o, d], i) => { const A = sN[Math.max(0, i - 1)], B = sN[Math.min(sN.length - 1, i)];
+if (i > 0 && i < prof.length - 1 && A[0] * B[0] + A[1] * B[1] < 0.82){ rows.push({ o, d, u:U[i], n:A, brk:true }); rows.push({ o, d, u:U[i], n:B }); }
+else { const no = A[0] + B[0], nd = A[1] + B[1], l = Math.hypot(no, nd) || 1, to = A[2] + B[2], td = A[3] + B[3], tl = Math.hypot(to, td) || 1; rows.push({ o, d, u:U[i], n:[no / l, nd / l, to / tl, td / tl] }); } });
+const n = path.length, segs = closed ? n : n - 1;
+const dirOf = k => { const p0 = path[k % n], p1 = path[(k + 1) % n], a = p1[0] - p0[0], b = p1[1] - p0[1], l = Math.hypot(a, b); return [a / l, b / l, l]; };
+const pos = [], nrm = [], tan = [], uv = [], ao = [], idx = []; let vAcc = 0;
+for (let k = 0; k < segs; k++){
+const t = dirOf(k), q = [-t[1], t[0]];
+const mit = nb => { if (!nb) return q; const q2 = [-nb[1], nb[0]]; let m = [q[0] + q2[0], q[1] + q2[1]]; const ml = Math.hypot(m[0], m[1]); m = [m[0] / ml, m[1] / ml]; const c = 1 / (m[0] * q[0] + m[1] * q[1]); return [m[0] * c, m[1] * c]; };
+const m0 = mit(k > 0 || closed ? dirOf((k - 1 + segs) % segs) : null), m1 = mit(k < segs - 1 || closed ? dirOf((k + 1) % segs) : null);
+const p0 = path[k], p1 = path[(k + 1) % n], base = pos.length / 3;
+rows.forEach(r => [[p0, m0, vAcc], [p1, m1, vAcc + t[2]]].forEach(([p, m, v]) => {
+pos.push(...toW(p[0] + m[0] * r.o, p[1] + m[1] * r.o, r.d)); nrm.push(...nW(q[0] * r.n[0], q[1] * r.n[0], r.n[1]));
+tan.push(...nW(q[0] * r.n[2], q[1] * r.n[2], r.n[3])); uv.push(r.u, v); ao.push(aoF(r.o, r.d)); }));
+const V = j => new THREE.Vector3(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2]);
+for (let r = 0; r < rows.length - 1; r++){ if (rows[r].brk) continue; const a = base + r * 2, b = a + 1, c = a + 2, d = a + 3;
+const f = new THREE.Vector3().subVectors(V(d), V(a)).cross(new THREE.Vector3().subVectors(V(c), V(b)));
+const nn = new THREE.Vector3(nrm[a * 3] + nrm[d * 3], nrm[a * 3 + 1] + nrm[d * 3 + 1], nrm[a * 3 + 2] + nrm[d * 3 + 2]);
+if (f.dot(nn) >= 0) idx.push(a, b, d, a, d, c); else idx.push(a, d, b, a, c, d); }
+vAcc += t[2];
+}
+const g = new THREE.BufferGeometry(), F = (v, k) => new THREE.Float32BufferAttribute(v, k);
+g.setAttribute('position', F(pos, 3)); g.setAttribute('normal', F(nrm, 3)); g.setAttribute('aT', F(tan, 3)); g.setAttribute('uv', F(uv, 2)); g.setAttribute('aAO', F(ao, 1)); g.setIndex(idx); return g;
 }
 function obox(w, h, d, x, y, z, aoF){ const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); const p = g.attributes.position, T = [], A = [];
-  for (let i = 0; i < p.count; i++){ T.push(0, 1, 0); A.push(aoF ? aoF(p.getX(i), p.getY(i), p.getZ(i)) : 1); }
-  g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 3)); g.setAttribute('aAO', new THREE.Float32BufferAttribute(A, 1)); return g; }
+for (let i = 0; i < p.count; i++){ T.push(0, 1, 0); A.push(aoF ? aoF(p.getX(i), p.getY(i), p.getZ(i)) : 1); }
+g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 3)); g.setAttribute('aAO', new THREE.Float32BufferAttribute(A, 1)); return g; }
 const arcP = (cx, cy, rx, ry, a0, a1, n) => Array.from({ length:n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
 const WP = [(a, b, d) => [a, b, d], (a, b, d) => [a, b, d]], HP = [(a, b, d) => [a, d, b], (a, b, d) => [a, d, b]];
 const STONE = '#ddc9a4';
 const dM = ornMat('#a99f8f', 0, { wash:0.12 }), dS = ornMat(STONE, 0, { wash:0.36 }), dF = ornMat('#d9c4a0', 3, { seg:0.2, wash:0.36 }), dE = ornMat(STONE, 2, { seg:0.11, wash:0.36 });
 const DC = (() => {   // one doorcase, local: the wall face at z = 0, the room toward +z
-  const w = DOOR.w, h = DOOR.h, S = [], Fz = [], E = [], c01 = v => Math.min(1, Math.max(0, v));
-  const aoWall = (o, d) => 0.7 + 0.3 * c01(d / 0.05), aoZ = (x, y, z) => 0.74 + 0.26 * c01(z / 0.12);
-  // the architrave round the opening: lining, bead, two fasciae, a cyma reversa, a back band (its feet run under the floor)
-  const ARCH = [[0, 0], [0, 0.046], ...arcP(0.012, 0.046, 0.012, 0.012, Math.PI, Math.PI / 2, 4), [0.03, 0.058], [0.082, 0.058], ...arcP(0.082, 0.076, 0.016, 0.018, -Math.PI / 2, 0, 6), [0.098, 0.076], [0.162, 0.076],
-    ...arcP(0.162, 0.084, 0.01, 0.008, -Math.PI / 2, 0, 4), [0.172, 0.084],
-    ...Array.from({ length:9 }, (_, i) => { const t = (i + 1) / 9; return [0.172 + 0.07 * t, 0.084 + 0.026 * (0.5 - 0.5 * Math.cos(Math.PI * t))]; }), [0.262, 0.11], ...arcP(0.262, 0.098, 0.012, 0.012, Math.PI / 2, 0, 4), [0.274, 0.0]];
-  S.push(mould([[-w, -0.3], [-w, h], [w, h], [w, -0.3]], ARCH, WP, aoWall));
-  [-1, 1].forEach(sd => S.push(obox(0.31, 0.38, 0.13, sd * (w + 0.14), 0.19, 0.065, aoZ)));   // plinth blocks at its feet
-  // pilasters: Attic base, seven-flute shaft, a moulded capital
-  const PX = w + 0.67, HP_ = 0.24, D = 0.15;
-  const BASE = [[0, 0.58], [0.006, 0.572], ...arcP(0.008, 0.545, 0.025, 0.025, Math.PI / 2, -Math.PI / 2, 8), ...arcP(0.04, 0.515, 0.032, 0.06, Math.PI, Math.PI * 1.5, 6),
-    ...arcP(0.045, 0.4, 0.045, 0.055, Math.PI / 2, -Math.PI / 2, 10), [0.075, 0.345], [0.075, 0.0]];
-  const CAP = [[0.08, 4.58], [0.08, 4.5], [0.062, 4.49], ...arcP(0.014, 4.485, 0.048, 0.1, 0, -Math.PI / 2, 10), [0.0, 4.385], [0.0, 4.235],
-    ...arcP(0.0, 4.215, 0.02, 0.02, Math.PI / 2, -Math.PI / 2, 8), [0.0, 4.1]];
-  const sec = [[-HP_, 0], [-HP_, D], [-0.196, D]];
-  for (let k = 0; k < 5; k++){ const oc = -0.164 + k * 0.082; for (let j = 0; j <= 10; j++){ const th = Math.PI * j / 10; sec.push([oc - 0.032 * Math.cos(th), D - 0.022 * Math.sin(th)]); } }
-  sec.push([HP_, D], [HP_, 0]);
-  [-1, 1].forEach(sd => { const px = sd * PX, ring = [[px - HP_, 0], [px - HP_, D], [px + HP_, D], [px + HP_, 0]];
-    S.push(mould(ring, BASE, HP, (o, y) => 0.78 + 0.22 * c01(y / 0.3)), mould(ring, CAP, HP));
-    S.push(obox(2 * HP_, 0.16, D, px, 0.66, D / 2, aoZ), obox(2 * HP_, 0.14, D, px, 4.03, D / 2, aoZ));
-    S.push(mould([[px, 0.74], [px, 3.96]], sec, WP, (o, d) => Math.abs(o) < 0.2 ? 1 - 0.22 * c01((D - d) / 0.022) : 0.8 + 0.2 * c01(d / 0.06))); });
-  // the entablature over both: fasciae, a frieze of rinceaux, egg and dart, dentils, the corona and its crowning cyma
-  const XL = PX + HP_, ENT = [[-XL, 0], [-XL, D], [XL, D], [XL, 0]];
-  S.push(mould(ENT, [...Array.from({ length:11 }, (_, i) => { const t = i / 10; return [0.28 + 0.08 * (0.5 + 0.5 * Math.cos(Math.PI * t)), 5.42 - 0.09 * t]; }), [0.28, 5.2], [0.17, 5.2]], HP));
-  E.push(mould(ENT, arcP(0.1, 5.2, 0.07, 0.07, 0, -Math.PI / 2, 12), HP));
-  S.push(mould(ENT, [[0.1, 5.13], [0.1, 5.04], [0.07, 5.035], ...arcP(0.03, 5.035, 0.04, 0.035, 0, -Math.PI / 2, 6), [0.03, 4.98]], HP));
-  Fz.push(mould(ENT, [[0.03, 4.98], [0.03, 4.78]], HP));
-  S.push(mould(ENT, [...arcP(0.03, 4.768, 0.012, 0.012, Math.PI / 2, -Math.PI / 2, 6), [0.02, 4.756], [0.02, 4.69], [0.0, 4.69], [0.0, 4.58], [-0.15, 4.58]], HP));
-  for (let x = -XL + 0.05; x < XL - 0.02; x += 0.1) S.push(obox(0.055, 0.09, 0.06, x, 5.085, D + 0.13, (x, y, z) => 0.6 + 0.4 * c01((z - D - 0.1) / 0.06)));
-  [-1, 1].forEach(sd => [0.03, 0.13, 0.23].forEach(z => S.push(obox(0.06, 0.09, 0.055, sd * (XL + 0.13), 5.085, z, () => 0.85))));
-  // the reveal through the wall: stone linings with a bolection-moulded panel on each face
-  const aoRev = (x, y, z) => 0.8 + 0.2 * c01(y / 0.8);
-  S.push(obox(0.04, h, WT, -w - 0.02, h / 2, -WT / 2, aoRev), obox(0.04, h, WT, w + 0.02, h / 2, -WT / 2, aoRev), obox(2 * w + 0.08, 0.04, WT, 0, h + 0.02, -WT / 2, () => 0.85));
-  const PANEL = [[0, 0], [0, 0.012], ...arcP(0.02, 0.012, 0.02, 0.018, Math.PI, Math.PI / 2, 5), [0.034, 0.03], ...arcP(0.034, 0.008, 0.022, 0.022, Math.PI / 2, 0, 4), [0.056, 0]];
-  [-1, 1].forEach(sd => S.push(mould([[-0.11, 0.55], [-WT + 0.11, 0.55], [-WT + 0.11, h - 0.16], [-0.11, h - 0.16]], PANEL,
-    [(a, b, d) => [sd * (w - d), b, a], (a, b, d) => [-sd * d, b, a]], () => 0.9, true)));
-  S.push(mould([[-w + 0.12, -0.11], [w - 0.12, -0.11], [w - 0.12, -WT + 0.11], [-w + 0.12, -WT + 0.11]], PANEL, [(a, b, d) => [a, h - d, b], (a, b, d) => [a, -d, b]], () => 0.9, true));
-  // a keystone over the opening, rising into the frieze
-  const ks = new THREE.Shape(); ks.moveTo(-0.11, 4.22); ks.lineTo(0.11, 4.22); ks.lineTo(0.155, 4.88); ks.lineTo(-0.155, 4.88); ks.lineTo(-0.11, 4.22);
-  const kg = new THREE.ExtrudeGeometry(ks, { depth:0.19, bevelEnabled:true, bevelThickness:0.012, bevelSize:0.01, bevelSegments:2, curveSegments:4 });
-  { const p = kg.attributes.position, T = [], A = []; for (let i = 0; i < p.count; i++){ T.push(0, 1, 0); A.push(0.8 + 0.2 * c01(p.getZ(i) / 0.15)); }
-    kg.setAttribute('aT', new THREE.Float32BufferAttribute(T, 3)); kg.setAttribute('aAO', new THREE.Float32BufferAttribute(A, 1)); }
-  const th = obox(2 * w + 0.04, 0.022, WT + 0.1, 0, 0.011, -WT / 2 + 0.05, () => 0.95);   // a marble threshold through the reveal
-  return { s:mergeGeometries(S), f:mergeGeometries(Fz), e:mergeGeometries(E), k:kg, t:th };
+const w = DOOR.w, h = DOOR.h, S = [], Fz = [], E = [], c01 = v => Math.min(1, Math.max(0, v));
+const aoWall = (o, d) => 0.7 + 0.3 * c01(d / 0.05), aoZ = (x, y, z) => 0.74 + 0.26 * c01(z / 0.12);
+const ARCH = [[0, 0], [0, 0.046], ...arcP(0.012, 0.046, 0.012, 0.012, Math.PI, Math.PI / 2, 4), [0.03, 0.058], [0.082, 0.058], ...arcP(0.082, 0.076, 0.016, 0.018, -Math.PI / 2, 0, 6), [0.098, 0.076], [0.162, 0.076],
+...arcP(0.162, 0.084, 0.01, 0.008, -Math.PI / 2, 0, 4), [0.172, 0.084],
+...Array.from({ length:9 }, (_, i) => { const t = (i + 1) / 9; return [0.172 + 0.07 * t, 0.084 + 0.026 * (0.5 - 0.5 * Math.cos(Math.PI * t))]; }), [0.262, 0.11], ...arcP(0.262, 0.098, 0.012, 0.012, Math.PI / 2, 0, 4), [0.274, 0.0]];
+S.push(mould([[-w, -0.3], [-w, h], [w, h], [w, -0.3]], ARCH, WP, aoWall));
+[-1, 1].forEach(sd => S.push(obox(0.31, 0.38, 0.13, sd * (w + 0.14), 0.19, 0.065, aoZ)));   // plinth blocks at its feet
+const PX = w + 0.67, HP_ = 0.24, D = 0.15;
+const BASE = [[0, 0.58], [0.006, 0.572], ...arcP(0.008, 0.545, 0.025, 0.025, Math.PI / 2, -Math.PI / 2, 8), ...arcP(0.04, 0.515, 0.032, 0.06, Math.PI, Math.PI * 1.5, 6),
+...arcP(0.045, 0.4, 0.045, 0.055, Math.PI / 2, -Math.PI / 2, 10), [0.075, 0.345], [0.075, 0.0]];
+const CAP = [[0.08, 4.58], [0.08, 4.5], [0.062, 4.49], ...arcP(0.014, 4.485, 0.048, 0.1, 0, -Math.PI / 2, 10), [0.0, 4.385], [0.0, 4.235],
+...arcP(0.0, 4.215, 0.02, 0.02, Math.PI / 2, -Math.PI / 2, 8), [0.0, 4.1]];
+const sec = [[-HP_, 0], [-HP_, D], [-0.196, D]];
+for (let k = 0; k < 5; k++){ const oc = -0.164 + k * 0.082; for (let j = 0; j <= 10; j++){ const th = Math.PI * j / 10; sec.push([oc - 0.032 * Math.cos(th), D - 0.022 * Math.sin(th)]); } }
+sec.push([HP_, D], [HP_, 0]);
+[-1, 1].forEach(sd => { const px = sd * PX, ring = [[px - HP_, 0], [px - HP_, D], [px + HP_, D], [px + HP_, 0]];
+S.push(mould(ring, BASE, HP, (o, y) => 0.78 + 0.22 * c01(y / 0.3)), mould(ring, CAP, HP));
+S.push(obox(2 * HP_, 0.16, D, px, 0.66, D / 2, aoZ), obox(2 * HP_, 0.14, D, px, 4.03, D / 2, aoZ));
+S.push(mould([[px, 0.74], [px, 3.96]], sec, WP, (o, d) => Math.abs(o) < 0.2 ? 1 - 0.22 * c01((D - d) / 0.022) : 0.8 + 0.2 * c01(d / 0.06))); });
+const XL = PX + HP_, ENT = [[-XL, 0], [-XL, D], [XL, D], [XL, 0]];
+S.push(mould(ENT, [...Array.from({ length:11 }, (_, i) => { const t = i / 10; return [0.28 + 0.08 * (0.5 + 0.5 * Math.cos(Math.PI * t)), 5.42 - 0.09 * t]; }), [0.28, 5.2], [0.17, 5.2]], HP));
+E.push(mould(ENT, arcP(0.1, 5.2, 0.07, 0.07, 0, -Math.PI / 2, 12), HP));
+S.push(mould(ENT, [[0.1, 5.13], [0.1, 5.04], [0.07, 5.035], ...arcP(0.03, 5.035, 0.04, 0.035, 0, -Math.PI / 2, 6), [0.03, 4.98]], HP));
+Fz.push(mould(ENT, [[0.03, 4.98], [0.03, 4.78]], HP));
+S.push(mould(ENT, [...arcP(0.03, 4.768, 0.012, 0.012, Math.PI / 2, -Math.PI / 2, 6), [0.02, 4.756], [0.02, 4.69], [0.0, 4.69], [0.0, 4.58], [-0.15, 4.58]], HP));
+for (let x = -XL + 0.05; x < XL - 0.02; x += 0.1) S.push(obox(0.055, 0.09, 0.06, x, 5.085, D + 0.13, (x, y, z) => 0.6 + 0.4 * c01((z - D - 0.1) / 0.06)));
+[-1, 1].forEach(sd => [0.03, 0.13, 0.23].forEach(z => S.push(obox(0.06, 0.09, 0.055, sd * (XL + 0.13), 5.085, z, () => 0.85))));
+const aoRev = (x, y, z) => 0.8 + 0.2 * c01(y / 0.8);
+S.push(obox(0.04, h, WT, -w - 0.02, h / 2, -WT / 2, aoRev), obox(0.04, h, WT, w + 0.02, h / 2, -WT / 2, aoRev), obox(2 * w + 0.08, 0.04, WT, 0, h + 0.02, -WT / 2, () => 0.85));
+const PANEL = [[0, 0], [0, 0.012], ...arcP(0.02, 0.012, 0.02, 0.018, Math.PI, Math.PI / 2, 5), [0.034, 0.03], ...arcP(0.034, 0.008, 0.022, 0.022, Math.PI / 2, 0, 4), [0.056, 0]];
+[-1, 1].forEach(sd => S.push(mould([[-0.11, 0.55], [-WT + 0.11, 0.55], [-WT + 0.11, h - 0.16], [-0.11, h - 0.16]], PANEL,
+[(a, b, d) => [sd * (w - d), b, a], (a, b, d) => [-sd * d, b, a]], () => 0.9, true)));
+S.push(mould([[-w + 0.12, -0.11], [w - 0.12, -0.11], [w - 0.12, -WT + 0.11], [-w + 0.12, -WT + 0.11]], PANEL, [(a, b, d) => [a, h - d, b], (a, b, d) => [a, -d, b]], () => 0.9, true));
+const ks = new THREE.Shape(); ks.moveTo(-0.11, 4.22); ks.lineTo(0.11, 4.22); ks.lineTo(0.155, 4.88); ks.lineTo(-0.155, 4.88); ks.lineTo(-0.11, 4.22);
+const kg = new THREE.ExtrudeGeometry(ks, { depth:0.19, bevelEnabled:true, bevelThickness:0.012, bevelSize:0.01, bevelSegments:2, curveSegments:4 });
+{ const p = kg.attributes.position, T = [], A = []; for (let i = 0; i < p.count; i++){ T.push(0, 1, 0); A.push(0.8 + 0.2 * c01(p.getZ(i) / 0.15)); }
+kg.setAttribute('aT', new THREE.Float32BufferAttribute(T, 3)); kg.setAttribute('aAO', new THREE.Float32BufferAttribute(A, 1)); }
+const th = obox(2 * w + 0.04, 0.022, WT + 0.1, 0, 0.011, -WT / 2 + 0.05, () => 0.95);   // a marble threshold through the reveal
+return { s:mergeGeometries(S), f:mergeGeometries(Fz), e:mergeGeometries(E), k:kg, t:th };
 })();
 function doorcase(zw, dir){ const g = new THREE.Group(); g.position.z = zw; if (dir < 0) g.rotation.y = Math.PI; scene.add(g);
-  g.add(new THREE.Mesh(DC.s, dS), new THREE.Mesh(DC.f, dF), new THREE.Mesh(DC.e, dE), new THREE.Mesh(DC.k, dS), new THREE.Mesh(DC.t, dM)); }
-// the two end walls: damask below the cornice, plaster above, the doorway through the wall's thickness
+g.add(new THREE.Mesh(DC.s, dS), new THREE.Mesh(DC.f, dF), new THREE.Mesh(DC.e, dE), new THREE.Mesh(DC.k, dS), new THREE.Mesh(DC.t, dM)); }
 function endWall(zw, dir){
-  const sh = new THREE.Shape(); sh.moveTo(-HW, 0); sh.lineTo(HW, 0); sh.lineTo(HW, HC); sh.lineTo(-HW, HC); sh.lineTo(-HW, 0);
-  const hole = new THREE.Path(); hole.moveTo(-DOOR.w, 0); hole.lineTo(DOOR.w, 0); hole.lineTo(DOOR.w, DOOR.h); hole.lineTo(-DOOR.w, DOOR.h); hole.lineTo(-DOOR.w, 0); sh.holes.push(hole);
-  const sg = new THREE.ShapeGeometry(sh);
-  const e = new THREE.Mesh(sg, redMat); e.position.z = zw; scene.add(e);
-  const e2 = new THREE.Mesh(sg, redMat); e2.position.z = zw - dir * WT; scene.add(e2);   // its far face
-  const t = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, HT - HC), plasterMat); t.position.set(0, (HT + HC) / 2, zw); scene.add(t);
-  [-1, 1].forEach(sd => { const x0 = DOOR.w + 0.67 + 0.24 + 0.08, wd = HW - x0;   // dado and rail either side of the doorcase
-    box(wd, 0.62, 0.05, baseMat, sd * (x0 + wd / 2), 0.31, zw + dir * 0.025); box(wd, 0.05, 0.07, railMat, sd * (x0 + wd / 2), 0.64, zw + dir * 0.035); });
-  doorcase(zw, dir);
+const sh = new THREE.Shape(); sh.moveTo(-HW, 0); sh.lineTo(HW, 0); sh.lineTo(HW, HC); sh.lineTo(-HW, HC); sh.lineTo(-HW, 0);
+const hole = new THREE.Path(); hole.moveTo(-DOOR.w, 0); hole.lineTo(DOOR.w, 0); hole.lineTo(DOOR.w, DOOR.h); hole.lineTo(-DOOR.w, DOOR.h); hole.lineTo(-DOOR.w, 0); sh.holes.push(hole);
+const sg = new THREE.ShapeGeometry(sh);
+const e = new THREE.Mesh(sg, redMat); e.position.z = zw; scene.add(e);
+const e2 = new THREE.Mesh(sg, redMat); e2.position.z = zw - dir * WT; scene.add(e2);   // its far face
+const t = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, HT - HC), plasterMat); t.position.set(0, (HT + HC) / 2, zw); scene.add(t);
+[-1, 1].forEach(sd => { const x0 = DOOR.w + 0.67 + 0.24 + 0.08, wd = HW - x0;   // dado and rail either side of the doorcase
+box(wd, 0.62, 0.05, baseMat, sd * (x0 + wd / 2), 0.31, zw + dir * 0.025); box(wd, 0.05, 0.07, railMat, sd * (x0 + wd / 2), 0.64, zw + dir * 0.035); });
+doorcase(zw, dir);
 }
 endWall(ZE, 1); endWall(ZF, -1);
-// the room behind the doorway: damask, dado, the same cornice and coffered cove, a small laylight
 { const Z0 = ZE - ROOM2, Z1 = ZE - WT, ZM = (Z0 + Z1) / 2, DL = Z1 - Z0;
-  const pl = (w, h, mat, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); };
-  pl(2 * HW, HC, redMat, 0, HC / 2, Z0, 0); pl(2 * HW, HT - HC, plasterMat, 0, (HC + HT) / 2, Z0, 0);
-  [-1, 1].forEach(sd => { pl(DL, HC, redMat, sd * HW, HC / 2, ZM, -sd * Math.PI / 2); pl(DL, HT - HC, plasterMat, sd * HW, (HC + HT) / 2, ZM, -sd * Math.PI / 2);
-    box(0.05, 0.62, DL, baseMat, sd * (HW - 0.025), 0.31, ZM); box(0.07, 0.05, DL, railMat, sd * (HW - 0.035), 0.64, ZM); });   // (its side cornices can't be seen through the door: left out)
-  box(2 * HW, 0.62, 0.05, baseMat, 0, 0.31, Z0 + 0.025); box(2 * HW, 0.05, 0.07, railMat, 0, 0.64, Z0 + 0.035);
-  cornice({ axis:'x', zw:Z0, dir:1, a0:-HW, a1:HW });
-  const c2 = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, DL), plasterMat); c2.rotation.x = Math.PI / 2; c2.position.set(0, HT, ZM); scene.add(c2);
-  const gz0 = Z0 + COVE_D + 0.15, gz1 = Z1 - COVE_D - 0.15, cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#d8c9b2'); gr.addColorStop(0.5, '#fff6e6'); gr.addColorStop(1, '#d8c9b2');
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 128); g.fillStyle = 'rgba(110,84,56,.96)';
-  for (let x = 0; x <= 256; x += 32) g.fillRect(x - 3, 0, 6, 128); for (let y = 0; y <= 128; y += 32) g.fillRect(0, y - 3, 256, 6);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const gl = new THREE.Mesh(new THREE.PlaneGeometry(2 * GW, gz1 - gz0), new THREE.MeshBasicMaterial({ map:tex, color:new THREE.Color(1.22, 1.04, 0.74) }));
-  gl.rotation.x = Math.PI / 2; gl.position.set(0, HT - 0.005, (gz0 + gz1) / 2); scene.add(gl);
-  const fm = wallMat('#8c7a5e', 0.0);
-  [-1, 1].forEach(sd => { box(0.2, 0.1, gz1 - gz0 + 0.4, fm, sd * (GW + 0.1), HT - 0.05, (gz0 + gz1) / 2); box(2 * GW + 0.4, 0.1, 0.2, fm, 0, HT - 0.05, sd > 0 ? gz1 + 0.1 : gz0 - 0.1); });
+const pl = (w, h, mat, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); };
+pl(2 * HW, HC, redMat, 0, HC / 2, Z0, 0); pl(2 * HW, HT - HC, plasterMat, 0, (HC + HT) / 2, Z0, 0);
+[-1, 1].forEach(sd => { pl(DL, HC, redMat, sd * HW, HC / 2, ZM, -sd * Math.PI / 2); pl(DL, HT - HC, plasterMat, sd * HW, (HC + HT) / 2, ZM, -sd * Math.PI / 2);
+box(0.05, 0.62, DL, baseMat, sd * (HW - 0.025), 0.31, ZM); box(0.07, 0.05, DL, railMat, sd * (HW - 0.035), 0.64, ZM); });   // (its side cornices can't be seen through the door: left out)
+box(2 * HW, 0.62, 0.05, baseMat, 0, 0.31, Z0 + 0.025); box(2 * HW, 0.05, 0.07, railMat, 0, 0.64, Z0 + 0.035);
+cornice({ axis:'x', zw:Z0, dir:1, a0:-HW, a1:HW });
+const c2 = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, DL), plasterMat); c2.rotation.x = Math.PI / 2; c2.position.set(0, HT, ZM); scene.add(c2);
+const gz0 = Z0 + COVE_D + 0.15, gz1 = Z1 - COVE_D - 0.15, cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
+const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#d8c9b2'); gr.addColorStop(0.5, '#fff6e6'); gr.addColorStop(1, '#d8c9b2');
+g.fillStyle = gr; g.fillRect(0, 0, 256, 128); g.fillStyle = 'rgba(110,84,56,.96)';
+for (let x = 0; x <= 256; x += 32) g.fillRect(x - 3, 0, 6, 128); for (let y = 0; y <= 128; y += 32) g.fillRect(0, y - 3, 256, 6);
+const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const gl = new THREE.Mesh(new THREE.PlaneGeometry(2 * GW, gz1 - gz0), new THREE.MeshBasicMaterial({ map:tex, color:new THREE.Color(1.22, 1.04, 0.74) }));
+gl.rotation.x = Math.PI / 2; gl.position.set(0, HT - 0.005, (gz0 + gz1) / 2); scene.add(gl);
+const fm = wallMat('#8c7a5e', 0.0);
+[-1, 1].forEach(sd => { box(0.2, 0.1, gz1 - gz0 + 0.4, fm, sd * (GW + 0.1), HT - 0.05, (gz0 + gz1) / 2); box(2 * GW + 0.4, 0.1, 0.2, fm, 0, HT - 0.05, sd > 0 ? gz1 + 0.1 : gz0 - 0.1); });
 }
-// the antechamber behind the entrance: dim, the way you came
 { const Z0 = ZF + WT, Z1 = ZF + VEST, ZM = (Z0 + Z1) / 2, DL = Z1 - Z0, AW = DOOR.w + 1.0, AH = 5.4;
-  const pl = (w, h, x, y, z, ry, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), redMat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); scene.add(m); };
-  pl(2 * AW, AH, 0, AH / 2, Z1, Math.PI); [-1, 1].forEach(sd => { pl(DL, AH, sd * AW, AH / 2, ZM, -sd * Math.PI / 2); box(0.05, 0.62, DL, baseMat, sd * (AW - 0.025), 0.31, ZM); });
-  box(2 * AW, 0.62, 0.05, baseMat, 0, 0.31, Z1 - 0.025);
-  const c = new THREE.Mesh(new THREE.PlaneGeometry(2 * AW, DL), plasterMat); c.rotation.x = Math.PI / 2; c.position.set(0, AH, ZM); scene.add(c);
+const pl = (w, h, x, y, z, ry, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), redMat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); scene.add(m); };
+pl(2 * AW, AH, 0, AH / 2, Z1, Math.PI); [-1, 1].forEach(sd => { pl(DL, AH, sd * AW, AH / 2, ZM, -sd * Math.PI / 2); box(0.05, 0.62, DL, baseMat, sd * (AW - 0.025), 0.31, ZM); });
+box(2 * AW, 0.62, 0.05, baseMat, 0, 0.31, Z1 - 0.025);
+const c = new THREE.Mesh(new THREE.PlaneGeometry(2 * AW, DL), plasterMat); c.rotation.x = Math.PI / 2; c.position.set(0, AH, ZM); scene.add(c);
 }
-// ceiling: a long laylight of frosted glass in a grid of mullions, in a moulded well
 const plainMatBox = wallMat('#8c7a5e', 0.0);
 const wellM = ornMat('#b9a37e', 0, { wash:0.25 }), obx = (w, h, d, m, x, y, z) => { const me = new THREE.Mesh(obox(w, h, d, x, y, z), m); scene.add(me); return me; };
 { const c = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, LEN), plasterMat); c.rotation.x = Math.PI / 2; c.position.set(0, HT + 0.45, (ZF + ZE) / 2); scene.add(c);
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 1024; const g = cv.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#e2d9cc'); gr.addColorStop(0.5, '#f7f3ec'); gr.addColorStop(1, '#e2d9cc');
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 1024);
-  { let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;   // frosted panes: each a touch different, a fine grain, the roof trusses' shadows beyond
-    for (let y = 0; y < 1024; y += 1024 / 36) for (let x = 0; x < 256; x += 32){ const v = r(); g.fillStyle = v < 0.5 ? `rgba(120,95,70,${((0.5 - v) * 0.14).toFixed(3)})` : `rgba(255,250,240,${((v - 0.5) * 0.16).toFixed(3)})`; g.fillRect(x, y, 32, 1024 / 36 + 1); }
-    for (let i = 0; i < 9000; i++){ g.fillStyle = `rgba(${r() < 0.5 ? '90,70,50' : '255,252,245'},${(0.05 + r() * 0.06).toFixed(3)})`; g.fillRect(r() * 256, r() * 1024, 1, 1); }
-    for (let k = 0; k < 9; k++){ const y = (k + 0.5) * 1024 / 9, tg = g.createLinearGradient(0, y - 10, 0, y + 10); tg.addColorStop(0, 'rgba(70,50,35,0)'); tg.addColorStop(0.5, 'rgba(70,50,35,.16)'); tg.addColorStop(1, 'rgba(70,50,35,0)'); g.fillStyle = tg; g.fillRect(0, y - 10, 256, 20); } }
-  g.fillStyle = 'rgba(120,100,80,.35)';   // the panes' putty lines, faint through the frosting
-  for (let x = 0; x <= 256; x += 32) g.fillRect(x - 1, 0, 2, 1024);
-  for (let y = 0; y <= 1024; y += 1024 / 36) g.fillRect(0, y - 1, 256, 2);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(2 * GW, LEN - 2 * (COVE_D + 0.15)), new THREE.MeshBasicMaterial({ map:tex, color:new THREE.Color(1.12, 1.06, 0.9) }));
-  { const z0 = ZE + COVE_D + 0.15, L = LEN - 2 * (COVE_D + 0.15), B = [];   // the glazing bars: bronze T-sections hanging under the glass, dark against it, their sides catching its light
-    for (let k = 1; k < 8; k++) B.push(obox(0.045, 0.1, L, -GW + k * 2 * GW / 8, HT + 0.37, z0 + L / 2, (x, y) => 0.75 + 0.25 * Math.min(1, Math.max(0, (y - HT - 0.32) / 0.1))));
-    for (let j = 1; j < 36; j++) B.push(obox(2 * GW, 0.075, 0.04, 0, HT + 0.382, z0 + j * L / 36, (x, y) => 0.75 + 0.25 * Math.min(1, Math.max(0, (y - HT - 0.345) / 0.075))));
-    scene.add(new THREE.Mesh(mergeGeometries(B), ornMat('#7a6650', 0))); }
-  glass.rotation.x = Math.PI / 2; glass.position.set(0, HT + 0.42, (ZF + ZE) / 2); scene.add(glass);
-  [-1, 1].forEach(sd => { obx(0.12, 0.46, LEN - 2 * (COVE_D + 0.15), wellM, sd * (GW + 0.06), HT + 0.2, (ZF + ZE) / 2);   // the well's sides
-    obx(0.24, 0.1, LEN - 2 * COVE_D - 0.1, wellM, sd * (GW + 0.1), HT - 0.04, (ZF + ZE) / 2);
-    obx(0.16, 0.14, LEN - 2 * COVE_D - 0.1, plainM, sd * (GW + 0.3), HT - 0.07, (ZF + ZE) / 2);   // a second, lit step of the well's moulding
-    obx(0.08, 0.05, LEN - 2 * COVE_D - 0.1, plainM, sd * (GW + 0.42), HT - 0.13, (ZF + ZE) / 2); });                       // its moulded lip
-  { const z0 = ZE + COVE_D + 0.15, z1 = ZF - COVE_D - 0.15, n = 2; for (let k = 1; k < n; k++){ const z = z0 + (z1 - z0) * k / n;   // deep beams: the glass in panels
-      obx(2 * GW, 0.44, 0.34, wellM, 0, HT + 0.2, z); obx(2 * GW, 0.06, 0.44, wellM, 0, HT - 0.01, z); } }
-  [ZF - COVE_D - 0.15, ZE + COVE_D + 0.15].forEach(z => { obx(2 * GW + 0.2, 0.46, 0.12, wellM, 0, HT + 0.2, z); obx(2 * GW + 0.4, 0.1, 0.24, wellM, 0, HT - 0.04, z); });
+const cv = document.createElement('canvas'); cv.width = 256; cv.height = 1024; const g = cv.getContext('2d');
+const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#e2d9cc'); gr.addColorStop(0.5, '#f7f3ec'); gr.addColorStop(1, '#e2d9cc');
+g.fillStyle = gr; g.fillRect(0, 0, 256, 1024);
+{ let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;   // frosted panes: each a touch different, a fine grain, the roof trusses' shadows beyond
+for (let y = 0; y < 1024; y += 1024 / 36) for (let x = 0; x < 256; x += 32){ const v = r(); g.fillStyle = v < 0.5 ? `rgba(120,95,70,${((0.5 - v) * 0.14).toFixed(3)})` : `rgba(255,250,240,${((v - 0.5) * 0.16).toFixed(3)})`; g.fillRect(x, y, 32, 1024 / 36 + 1); }
+for (let i = 0; i < 9000; i++){ g.fillStyle = `rgba(${r() < 0.5 ? '90,70,50' : '255,252,245'},${(0.05 + r() * 0.06).toFixed(3)})`; g.fillRect(r() * 256, r() * 1024, 1, 1); }
+for (let k = 0; k < 9; k++){ const y = (k + 0.5) * 1024 / 9, tg = g.createLinearGradient(0, y - 10, 0, y + 10); tg.addColorStop(0, 'rgba(70,50,35,0)'); tg.addColorStop(0.5, 'rgba(70,50,35,.16)'); tg.addColorStop(1, 'rgba(70,50,35,0)'); g.fillStyle = tg; g.fillRect(0, y - 10, 256, 20); } }
+g.fillStyle = 'rgba(120,100,80,.35)';   // the panes' putty lines, faint through the frosting
+for (let x = 0; x <= 256; x += 32) g.fillRect(x - 1, 0, 2, 1024);
+for (let y = 0; y <= 1024; y += 1024 / 36) g.fillRect(0, y - 1, 256, 2);
+const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const glass = new THREE.Mesh(new THREE.PlaneGeometry(2 * GW, LEN - 2 * (COVE_D + 0.15)), new THREE.MeshBasicMaterial({ map:tex, color:new THREE.Color(1.12, 1.06, 0.9) }));
+{ const z0 = ZE + COVE_D + 0.15, L = LEN - 2 * (COVE_D + 0.15), B = [];   // the glazing bars: bronze T-sections hanging under the glass, dark against it, their sides catching its light
+for (let k = 1; k < 8; k++) B.push(obox(0.045, 0.1, L, -GW + k * 2 * GW / 8, HT + 0.37, z0 + L / 2, (x, y) => 0.75 + 0.25 * Math.min(1, Math.max(0, (y - HT - 0.32) / 0.1))));
+for (let j = 1; j < 36; j++) B.push(obox(2 * GW, 0.075, 0.04, 0, HT + 0.382, z0 + j * L / 36, (x, y) => 0.75 + 0.25 * Math.min(1, Math.max(0, (y - HT - 0.345) / 0.075))));
+scene.add(new THREE.Mesh(mergeGeometries(B), ornMat('#7a6650', 0))); }
+glass.rotation.x = Math.PI / 2; glass.position.set(0, HT + 0.42, (ZF + ZE) / 2); scene.add(glass);
+[-1, 1].forEach(sd => { obx(0.12, 0.46, LEN - 2 * (COVE_D + 0.15), wellM, sd * (GW + 0.06), HT + 0.2, (ZF + ZE) / 2);   // the well's sides
+obx(0.24, 0.1, LEN - 2 * COVE_D - 0.1, wellM, sd * (GW + 0.1), HT - 0.04, (ZF + ZE) / 2);
+obx(0.16, 0.14, LEN - 2 * COVE_D - 0.1, plainM, sd * (GW + 0.3), HT - 0.07, (ZF + ZE) / 2);   // a second, lit step of the well's moulding
+obx(0.08, 0.05, LEN - 2 * COVE_D - 0.1, plainM, sd * (GW + 0.42), HT - 0.13, (ZF + ZE) / 2); });                       // its moulded lip
+{ const z0 = ZE + COVE_D + 0.15, z1 = ZF - COVE_D - 0.15, n = 2; for (let k = 1; k < n; k++){ const z = z0 + (z1 - z0) * k / n;   // deep beams: the glass in panels
+obx(2 * GW, 0.44, 0.34, wellM, 0, HT + 0.2, z); obx(2 * GW, 0.06, 0.44, wellM, 0, HT - 0.01, z); } }
+[ZF - COVE_D - 0.15, ZE + COVE_D + 0.15].forEach(z => { obx(2 * GW + 0.2, 0.46, 0.12, wellM, 0, HT + 0.2, z); obx(2 * GW + 0.4, 0.1, 0.24, wellM, 0, HT - 0.04, z); });
 }
-
 /* ---------- floor: chevron oak parquet, polished (a blurred mirror) ---------- */
 const floorShader = {
-  uniforms:{ color:{ value:null }, tDiffuse:{ value:null }, textureMatrix:{ value:null }, ...lampU },
-  vertexShader:`uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
-    void main(){ vUv = textureMatrix * vec4(position, 1.0); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader:`uniform sampler2D tDiffuse, uOak; varying vec4 vUv; varying vec3 vW;
-    ${LIGHT_GLSL}
-    void main(){
-      vec2 uv = vUv.xy / vUv.w; vec2 q = vW.xz;
-      // point de Hongrie: rows along the hall, planks slanted alternately
-      float RW = 0.5, PW = 0.092;
-      q.x += RW * 0.5; float row = floor(q.x / RW), fx = fract(q.x / RW);
-      float k = mod(row, 2.0) < 0.5 ? 1.0 : -1.0;
-      float along = q.y + k * (fx - 0.5) * RW;
-      float plank = floor(along / PW), fp = fract(along / PW);
-      vec2 fw = vec2(fwidth(q.x / RW), fwidth(along / PW));
-      float dist = length(cameraPosition - vW), near = 1.0 - smoothstep(3.0, 14.0, dist);
-      vec2 id = vec2(row, plank); float h1 = hsh(id), h2 = hsh(id + 17.3), h3 = hsh(id + 41.7);
-      // the oak: every plank cut from a different strip of the board, grain along its length
-      vec2 st = vec2(fp * PW, fx * RW * 1.414) / 0.9 + vec2(h1, h2);
-      vec2 stc = vec2(along, q.x * 1.414) / 0.9;
-      vec3 oak = textureGrad(uOak, st, dFdx(stc), dFdy(stc)).rgb;
-      float L = dot(oak, vec3(0.3, 0.59, 0.11));
-      oak *= pow(L / 0.27, 0.6); oak = mix(vec3(dot(oak, vec3(0.33))) * vec3(1.32, 0.98, 0.6), oak, 0.35 + 0.65 * near);   // calm grain, quieter far off                                             // a little more figure in the grain
-      float hv = h3 * h3 * (3.0 - 2.0 * h3);
-      vec3 wood = oak * vec3(1.08, 0.95, 0.74) * mix(vec3(0.8, 0.64, 0.48), vec3(1.1, 1.0, 0.86), hv) * mix(vec3(1.0), vec3(1.06, 0.96, 0.86), step(0.72, h1));   // boards from lighter and darker logs, a few redder   // planks from lighter and darker boards
-      // V-grooves between planks, a lit bevel on their far side
-      float ex = min(fx, 1.0 - fx), ep = min(fp, 1.0 - fp);
-      float groove = max(1.0 - smoothstep(0.0, 1.5 * fw.x, ex), 1.0 - smoothstep(0.0, 1.5 * fw.y, ep));
-      float bevel = (1.0 - smoothstep(0.0, 2.5 * fw.y + 0.004, fp)) * (1.0 - groove);
-      float gAA = (1.0 - smoothstep(0.06, 0.3, max(fw.x * 0.18, fw.y)));   // seams go quiet once they're thinner than a pixel
-      groove *= gAA; wood *= 1.0 - groove * 0.42;
-      float edge = smoothstep(${(HW - 2.2).toFixed(1)}, ${HW.toFixed(1)}, abs(vW.x));   /* the warm spill of the picture lights near the walls */
-      vec3 lit = wood * (0.42 * roomLight(vW, vec3(0.0, 1.0, 0.0)) + vec3(0.3, 0.2, 0.1) * edge);
-      lit += wood * bevel * 0.25 * near;
-      float ao = 1.0; for (int b = 0; b < 3; b++){ vec2 d = abs(vW.xz - vec2(0.0, b == 0 ? -1.0 : (b == 1 ? -10.0 : ${(ZE - 4.3).toFixed(2)}))) - (b == 2 ? vec2(1.78, 0.36) : vec2(0.36, 1.78));
-        float sd = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); ao *= 1.0 - 0.72 * (1.0 - smoothstep(-0.3, 0.35, sd)); }   // the benches' shadow
-      { float zc = 6.4 - clamp(floor((6.4 - vW.z) / 2.6 + 0.5), 0.0, ${(Math.ceil((6.4 - (ZE + 1.2)) / 2.6) - 1).toFixed(1)}) * 2.6; float d = length(vec2(abs(vW.x) - ${(HW - 1.05).toFixed(2)}, vW.z - zc));
-        ao *= 1.0 - 0.55 * (1.0 - smoothstep(0.12, 0.34, d)); }   // the posts' weighted bases
-      { float zl = min(abs(vW.z - ${ZE.toFixed(2)}), abs(vW.z - ${ZF.toFixed(2)})); vec2 q = vec2(abs(vW.x), zl);
-        float sd = min(bsd(q, vec2(${(DOOR.w + 0.67).toFixed(3)}, 0.0), vec2(0.32, 0.23)), bsd(q, vec2(${(DOOR.w + 0.14).toFixed(3)}, 0.0), vec2(0.17, 0.14)));
-        ao *= 1.0 - 0.5 * (1.0 - smoothstep(0.0, 0.22, sd));
-        float dw = ${HW.toFixed(2)} - abs(vW.x); if (abs(vW.x) > ${DOOR.w.toFixed(2)} && vW.z > ${(ZE - 0.05).toFixed(2)} && vW.z < ${(ZF + 0.05).toFixed(2)}) dw = min(dw, zl);
-        ao *= mix(0.78, 1.0, smoothstep(0.0, 0.3, dw)); }   // skirting and doorcase feet sit in a little shade
-      lit *= ao;
-      // varnish: each plank its own gloss (latewood a touch duller), each a hair off flat, the grain rippling the coat
-      float path = 1.0 - smoothstep(0.9, 2.6, abs(vW.x));   // the walking line down the middle, a touch duller
-      float rough = clamp(0.22 + 0.1 * h2 + (0.27 - L) * 0.4 + 0.05 * path * vn(q * 1.7), 0.04, 0.3);
-      vec2 j = (vec2(h1, h3) - 0.5) * vec2(0.005, 0.013) * (0.4 + 0.6 * near) + vec2(0.0, (L - 0.27) * 0.016) * near;   // each plank a hair off flat
-      float lod = 0.4 + rough * 6.5, spread = 0.002 + rough * 0.016;
-      vec3 rs = vec3(0.0); for (int t = -2; t <= 2; t++) rs += textureLod(tDiffuse, uv + j + vec2(0.0, float(t) * spread), lod).rgb * (t == 0 ? 0.3 : (abs(t) == 1 ? 0.22 : 0.13));
-      vec3 V = normalize(cameraPosition - vW); float F = 0.04 + 0.6 * pow(1.0 - max(V.y, 0.0), 5.0);
-      rs = rs / (1.0 + rs * 0.4);
-      float gloss = 1.0 - rough * 1.5;
-      vec3 col = lit * 1.3 + rs * (0.22 + F * 0.65) * gloss * mix(1.0, ao, 0.5) * (1.0 - groove * 0.7 * near) * mix(vec3(1.0), vec3(1.0, 0.88, 0.74), 0.3);
-      gl_FragColor = vec4(col, 1.0);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }`,
+uniforms:{ color:{ value:null }, tDiffuse:{ value:null }, textureMatrix:{ value:null }, ...lampU },
+vertexShader:`uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
+void main(){ vUv = textureMatrix * vec4(position, 1.0); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+fragmentShader:`uniform sampler2D tDiffuse, uOak; varying vec4 vUv; varying vec3 vW;
+${LIGHT_GLSL}
+void main(){
+vec2 uv = vUv.xy / vUv.w; vec2 q = vW.xz;
+float RW = 0.5, PW = 0.092;
+q.x += RW * 0.5; float row = floor(q.x / RW), fx = fract(q.x / RW);
+float k = mod(row, 2.0) < 0.5 ? 1.0 : -1.0;
+float along = q.y + k * (fx - 0.5) * RW;
+float plank = floor(along / PW), fp = fract(along / PW);
+vec2 fw = vec2(fwidth(q.x / RW), fwidth(along / PW));
+float dist = length(cameraPosition - vW), near = 1.0 - smoothstep(3.0, 14.0, dist);
+vec2 id = vec2(row, plank); float h1 = hsh(id), h2 = hsh(id + 17.3), h3 = hsh(id + 41.7);
+vec2 st = vec2(fp * PW, fx * RW * 1.414) / 0.9 + vec2(h1, h2);
+vec2 stc = vec2(along, q.x * 1.414) / 0.9;
+vec3 oak = textureGrad(uOak, st, dFdx(stc), dFdy(stc)).rgb;
+float L = dot(oak, vec3(0.3, 0.59, 0.11));
+oak *= pow(L / 0.27, 0.6); oak = mix(vec3(dot(oak, vec3(0.33))) * vec3(1.32, 0.98, 0.6), oak, 0.35 + 0.65 * near);   // calm grain, quieter far off                                             // a little more figure in the grain
+float hv = h3 * h3 * (3.0 - 2.0 * h3);
+vec3 wood = oak * vec3(1.08, 0.95, 0.74) * mix(vec3(0.8, 0.64, 0.48), vec3(1.1, 1.0, 0.86), hv) * mix(vec3(1.0), vec3(1.06, 0.96, 0.86), step(0.72, h1));   // boards from lighter and darker logs, a few redder   // planks from lighter and darker boards
+float ex = min(fx, 1.0 - fx), ep = min(fp, 1.0 - fp);
+float groove = max(1.0 - smoothstep(0.0, 1.5 * fw.x, ex), 1.0 - smoothstep(0.0, 1.5 * fw.y, ep));
+float bevel = (1.0 - smoothstep(0.0, 2.5 * fw.y + 0.004, fp)) * (1.0 - groove);
+float gAA = (1.0 - smoothstep(0.06, 0.3, max(fw.x * 0.18, fw.y)));   // seams go quiet once they're thinner than a pixel
+groove *= gAA; wood *= 1.0 - groove * 0.42;
+float edge = smoothstep(${(HW - 2.2).toFixed(1)}, ${HW.toFixed(1)}, abs(vW.x));   /* the warm spill of the picture lights near the walls */
+vec3 lit = wood * (0.42 * roomLight(vW, vec3(0.0, 1.0, 0.0)) + vec3(0.3, 0.2, 0.1) * edge);
+lit += wood * bevel * 0.25 * near;
+float ao = 1.0; for (int b = 0; b < 3; b++){ vec2 d = abs(vW.xz - vec2(0.0, b == 0 ? -1.0 : (b == 1 ? -10.0 : ${(ZE - 4.3).toFixed(2)}))) - (b == 2 ? vec2(1.78, 0.36) : vec2(0.36, 1.78));
+float sd = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); ao *= 1.0 - 0.72 * (1.0 - smoothstep(-0.3, 0.35, sd)); }   // the benches' shadow
+{ float zc = 6.4 - clamp(floor((6.4 - vW.z) / 2.6 + 0.5), 0.0, ${(Math.ceil((6.4 - (ZE + 1.2)) / 2.6) - 1).toFixed(1)}) * 2.6; float d = length(vec2(abs(vW.x) - ${(HW - 1.05).toFixed(2)}, vW.z - zc));
+ao *= 1.0 - 0.55 * (1.0 - smoothstep(0.12, 0.34, d)); }   // the posts' weighted bases
+{ float zl = min(abs(vW.z - ${ZE.toFixed(2)}), abs(vW.z - ${ZF.toFixed(2)})); vec2 q = vec2(abs(vW.x), zl);
+float sd = min(bsd(q, vec2(${(DOOR.w + 0.67).toFixed(3)}, 0.0), vec2(0.32, 0.23)), bsd(q, vec2(${(DOOR.w + 0.14).toFixed(3)}, 0.0), vec2(0.17, 0.14)));
+ao *= 1.0 - 0.5 * (1.0 - smoothstep(0.0, 0.22, sd));
+float dw = ${HW.toFixed(2)} - abs(vW.x); if (abs(vW.x) > ${DOOR.w.toFixed(2)} && vW.z > ${(ZE - 0.05).toFixed(2)} && vW.z < ${(ZF + 0.05).toFixed(2)}) dw = min(dw, zl);
+ao *= mix(0.78, 1.0, smoothstep(0.0, 0.3, dw)); }   // skirting and doorcase feet sit in a little shade
+lit *= ao;
+float path = 1.0 - smoothstep(0.9, 2.6, abs(vW.x));   // the walking line down the middle, a touch duller
+float rough = clamp(0.22 + 0.1 * h2 + (0.27 - L) * 0.4 + 0.05 * path * vn(q * 1.7), 0.04, 0.3);
+vec2 j = (vec2(h1, h3) - 0.5) * vec2(0.005, 0.013) * (0.4 + 0.6 * near) + vec2(0.0, (L - 0.27) * 0.016) * near;   // each plank a hair off flat
+float lod = 0.4 + rough * 6.5, spread = 0.002 + rough * 0.016;
+vec3 rs = vec3(0.0); for (int t = -2; t <= 2; t++) rs += textureLod(tDiffuse, uv + j + vec2(0.0, float(t) * spread), lod).rgb * (t == 0 ? 0.3 : (abs(t) == 1 ? 0.22 : 0.13));
+vec3 V = normalize(cameraPosition - vW); float F = 0.04 + 0.6 * pow(1.0 - max(V.y, 0.0), 5.0);
+rs = rs / (1.0 + rs * 0.4);
+float gloss = 1.0 - rough * 1.5;
+vec3 col = lit * 1.3 + rs * (0.22 + F * 0.65) * gloss * mix(1.0, ao, 0.5) * (1.0 - groove * 0.7 * near) * mix(vec3(1.0), vec3(1.0, 0.88, 0.74), 0.3);
+gl_FragColor = vec4(col, 1.0);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,
 };
 const floor = new Reflector(new THREE.PlaneGeometry(2 * HW, LEN + ROOM2 + VEST), { shader:floorShader, textureWidth:1024, textureHeight:1024, clipBias:0.002 });
 floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, (ZF + VEST + ZE - ROOM2) / 2);
@@ -560,271 +508,247 @@ const oakTex = new THREE.TextureLoader().load('assets/galerie/oak.jpg', t => { t
 oakTex.wrapS = oakTex.wrapT = THREE.RepeatWrapping; oakTex.colorSpace = THREE.SRGBColorSpace; floor.material.uniforms.uOak = { value:oakTex };
 { const rt = floor.getRenderTarget(); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter; }
 scene.add(floor);
-
 /* ---------- the canvases, their gilded frames and picture lights ---------- */
 const loader = new THREE.TextureLoader();
 const paintMat = (tex, lampIdx, flip = 0, size = new THREE.Vector2(1, 1)) => new THREE.ShaderMaterial({
-  uniforms:{ ...lampU, uTex:{ value:tex }, uLamp:{ value:lampIdx }, uFlip:{ value:flip }, uSize:{ value:size } },
-  vertexShader:`varying vec2 vUv; varying vec3 vW, vN; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader:`uniform sampler2D uTex; uniform int uLamp; uniform float uFlip; uniform vec2 uSize; varying vec2 vUv; varying vec3 vW, vN;
-    ${LIGHT_GLSL}
-    vec2 h2(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
-    float crack(vec2 p){ vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0;          // cellular edges = the craquelure net
-      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){ vec2 o = vec2(float(x), float(y)); vec2 r = o + h2(i + o) * 0.85 - f; float d = dot(r, r); if (d < d1){ d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
-      return sqrt(d2) - sqrt(d1); }
-    void main(){
-      vec3 tex = texture2D(uTex, vec2(mix(vUv.x, 1.0 - vUv.x, uFlip), vUv.y)).rgb;
-      { float y = dot(tex, vec3(0.3, 0.55, 0.15)); tex = mix(tex, y * vec3(1.16, 0.95, 0.6), 0.46) * vec3(1.0, 0.92, 0.74); tex *= mix(0.72, 1.0, smoothstep(0.02, 0.3, y)) * 0.9; }   // old varnish: amber, quieter colour, deeper darks
-      vec2 pm = vUv * uSize;   // metres on the canvas
-      float wf = 1.0 - smoothstep(0.15, 0.45, max(fwidth(pm.x), fwidth(pm.y)) * 220.0);   // detail only while it's bigger than a pixel
-      float canvasW = mix(0.5, (sin(pm.x * 1380.0) * sin(pm.y * 1380.0)) * 0.5 + 0.5, wf);
-      float cf = 1.0 - smoothstep(0.2, 0.6, max(fwidth(pm.x), fwidth(pm.y)) * 45.0);
-      float cr = (1.0 - smoothstep(0.0, 0.06, crack(pm * 38.0))) * cf;                 // craquelure
-      vec3 L = vec3(0.0);
-      for (int i = 0; i < ${NL}; i++) if (i == uLamp) L = uLC[i];
-      float fall = mix(0.16, 1.22, pow(smoothstep(0.0, 1.0, vUv.y), 1.8)) * (0.84 + 0.16 * (1.0 - pow(abs(vUv.x - 0.5) * 2.0, 2.0)));   // the lamp above: brighter at the top
-      vec3 col = tex * (vec3(0.1, 0.097, 0.093) + L * 0.55 * fall + L * 0.5 * exp(-(1.0 - vUv.y) * 6.0)) * (0.97 + 0.03 * canvasW);
-      vec3 V = normalize(cameraPosition - vW); float g = pow(1.0 - max(dot(V, normalize(vN)), 0.0), 5.0);
-      col *= 1.0 - cr * 0.22;
-      col *= mix(0.5, 1.0, smoothstep(0.0, 0.045, (1.0 - vUv.y) * uSize.y / 1.2)) * mix(0.82, 1.0, smoothstep(0.0, 0.02, min(min(vUv.x, 1.0 - vUv.x) * uSize.x, vUv.y * uSize.y)));   // the frame's lip shades the top edge
-      col += vec3(0.07, 0.064, 0.056) * g;                                             // a little varnish at grazing angles
-      gl_FragColor = vec4(col, 1.0);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }`,
+uniforms:{ ...lampU, uTex:{ value:tex }, uLamp:{ value:lampIdx }, uFlip:{ value:flip }, uSize:{ value:size } },
+vertexShader:`varying vec2 vUv; varying vec3 vW, vN; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
+fragmentShader:`uniform sampler2D uTex; uniform int uLamp; uniform float uFlip; uniform vec2 uSize; varying vec2 vUv; varying vec3 vW, vN;
+${LIGHT_GLSL}
+vec2 h2(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+float crack(vec2 p){ vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0;          // cellular edges = the craquelure net
+for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){ vec2 o = vec2(float(x), float(y)); vec2 r = o + h2(i + o) * 0.85 - f; float d = dot(r, r); if (d < d1){ d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+return sqrt(d2) - sqrt(d1); }
+void main(){
+vec3 tex = texture2D(uTex, vec2(mix(vUv.x, 1.0 - vUv.x, uFlip), vUv.y)).rgb;
+{ float y = dot(tex, vec3(0.3, 0.55, 0.15)); tex = mix(tex, y * vec3(1.16, 0.95, 0.6), 0.46) * vec3(1.0, 0.92, 0.74); tex *= mix(0.72, 1.0, smoothstep(0.02, 0.3, y)) * 0.9; }   // old varnish: amber, quieter colour, deeper darks
+vec2 pm = vUv * uSize;   // metres on the canvas
+float wf = 1.0 - smoothstep(0.15, 0.45, max(fwidth(pm.x), fwidth(pm.y)) * 220.0);   // detail only while it's bigger than a pixel
+float canvasW = mix(0.5, (sin(pm.x * 1380.0) * sin(pm.y * 1380.0)) * 0.5 + 0.5, wf);
+float cf = 1.0 - smoothstep(0.2, 0.6, max(fwidth(pm.x), fwidth(pm.y)) * 45.0);
+float cr = (1.0 - smoothstep(0.0, 0.06, crack(pm * 38.0))) * cf;                 // craquelure
+vec3 L = vec3(0.0);
+for (int i = 0; i < ${NL}; i++) if (i == uLamp) L = uLC[i];
+float fall = mix(0.16, 1.22, pow(smoothstep(0.0, 1.0, vUv.y), 1.8)) * (0.84 + 0.16 * (1.0 - pow(abs(vUv.x - 0.5) * 2.0, 2.0)));   // the lamp above: brighter at the top
+vec3 col = tex * (vec3(0.1, 0.097, 0.093) + L * 0.55 * fall + L * 0.5 * exp(-(1.0 - vUv.y) * 6.0)) * (0.97 + 0.03 * canvasW);
+vec3 V = normalize(cameraPosition - vW); float g = pow(1.0 - max(dot(V, normalize(vN)), 0.0), 5.0);
+col *= 1.0 - cr * 0.22;
+col *= mix(0.5, 1.0, smoothstep(0.0, 0.045, (1.0 - vUv.y) * uSize.y / 1.2)) * mix(0.82, 1.0, smoothstep(0.0, 0.02, min(min(vUv.x, 1.0 - vUv.x) * uSize.x, vUv.y * uSize.y)));   // the frame's lip shades the top edge
+col += vec3(0.07, 0.064, 0.056) * g;                                             // a little varnish at grazing angles
+gl_FragColor = vec4(col, 1.0);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,
 });
-// the carving: a height field laid along each moulding (u: along, 0.5 m per tile; v: across the profile, sight -> outer edge)
 const FV = { bead:[0.0, 0.1], cove:[0.1, 0.3], band:[0.3, 0.74], pearls:[0.74, 0.88], edge:[0.88, 1.0] };
 const giltMaps = (() => { const W = 512, Hh = 256, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d');
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); g.filter = 'blur(1.6px)';
-  const vy = v => v * Hh;
-  // sight bead: tight pearls
-  for (let x = 4; x < W; x += 10){ const gr = g.createRadialGradient(x, vy(0.05), 0, x, vy(0.05), 6); gr.addColorStop(0, '#d0d0d0'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - 7, vy(0.05) - 7, 14, 14); }
-  // the band: acanthus leaves fanning from a stem, alternating with small flowers
-  const cy = vy((FV.band[0] + FV.band[1]) / 2), bh = vy(FV.band[1] - FV.band[0]);
-  for (let p = 0; p < 4; p++){ const cx = p * 128 + 64;
-    for (let k = -3; k <= 3; k++){ g.save(); g.translate(cx + k * 9, cy + bh * 0.18); g.rotate(k * 0.32); const L = bh * (0.62 - Math.abs(k) * 0.06);
-      const gr = g.createLinearGradient(0, 0, 0, -L); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(160,160,160,0.6)');
-      g.fillStyle = gr; g.beginPath(); g.ellipse(0, -L / 2, 7 - Math.abs(k) * 0.6, L / 2, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(-0.8, -L * 0.95, 1.6, L * 0.85); g.restore(); }   // a vein down each lobe
-    // C-scrolls either side
-    [-1, 1].forEach(sd => { g.strokeStyle = 'rgba(235,235,235,0.9)'; g.lineWidth = 7; g.beginPath(); g.arc(cx + sd * 40, cy, bh * 0.22, sd > 0 ? Math.PI * 0.9 : -Math.PI * 0.1, sd > 0 ? Math.PI * 2.4 : Math.PI * 1.4); g.stroke(); });
-    // a rosette between leaves
-    const fx = cx + 64; for (let a = 0; a < 6; a++){ g.save(); g.translate(fx, cy); g.rotate(a * Math.PI / 3); g.fillStyle = 'rgba(220,220,220,0.85)'; g.beginPath(); g.ellipse(0, -9, 4.5, 8, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
-    const gr = g.createRadialGradient(fx, cy, 0, fx, cy, 6); gr.addColorStop(0, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(fx - 6, cy - 6, 12, 12); }
-  // pearls
-  for (let x = 6; x < W; x += 16){ const y = vy((FV.pearls[0] + FV.pearls[1]) / 2), gr = g.createRadialGradient(x - 2, y - 2, 0, x, y, 8); gr.addColorStop(0, '#fff'); gr.addColorStop(0.8, '#888'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - 9, y - 9, 18, 18); }
-  g.filter = 'none';
-  const h = g.getImageData(0, 0, W, Hh).data, Hf = (x, y) => h[((Math.min(Hh - 1, Math.max(0, y))) * W + ((x + W) % W)) * 4] / 255;
-  const mk = () => { const cc = document.createElement('canvas'); cc.width = W; cc.height = Hh; return cc; };
-  const cn = mk(), ca = mk(), cr = mk(), dn = cn.getContext('2d').createImageData(W, Hh), da = ca.getContext('2d').createImageData(W, Hh), dr = cr.getContext('2d').createImageData(W, Hh);
-  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++){ const o = (y * W + x) * 4, v = Hf(x, y);
-    const dx = (Hf(x + 1, y) - Hf(x - 1, y)) * 3.0, dy = (Hf(x, y + 1) - Hf(x, y - 1)) * 3.0, l = Math.hypot(dx, dy, 1);
-    dn.data[o] = (-dx / l * 0.5 + 0.5) * 255; dn.data[o + 1] = (dy / l * 0.5 + 0.5) * 255; dn.data[o + 2] = (1 / l * 0.5 + 0.5) * 255; dn.data[o + 3] = 255;
-    // cavity: the darker the lower the carving sits among its neighbours (recesses keep old dark bole and grime)
-    let nb = 0; for (let k = -3; k <= 3; k++) nb += Hf(x + k * 2, y) + Hf(x, y + k * 2); nb /= 14; const cav = Math.max(0, Math.min(1, 0.5 + (v - nb) * 3.0 + v * 0.3));
-    const kk = 0.26 + 0.74 * cav; da.data[o] = 255 * kk; da.data[o + 1] = 232 * kk; da.data[o + 2] = 196 * kk; da.data[o + 3] = 255;
-    const rr = 255 * (0.44 - 0.3 * cav); dr.data[o] = dr.data[o + 1] = dr.data[o + 2] = rr; dr.data[o + 3] = 255; }
-  cn.getContext('2d').putImageData(dn, 0, 0); ca.getContext('2d').putImageData(da, 0, 0); cr.getContext('2d').putImageData(dr, 0, 0);
-  const T = (cc, srgb) => { const t = new THREE.CanvasTexture(cc); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
-  return { nrm:T(cn), col:T(ca, true), rough:T(cr) }; })();
+g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); g.filter = 'blur(1.6px)';
+const vy = v => v * Hh;
+for (let x = 4; x < W; x += 10){ const gr = g.createRadialGradient(x, vy(0.05), 0, x, vy(0.05), 6); gr.addColorStop(0, '#d0d0d0'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - 7, vy(0.05) - 7, 14, 14); }
+const cy = vy((FV.band[0] + FV.band[1]) / 2), bh = vy(FV.band[1] - FV.band[0]);
+for (let p = 0; p < 4; p++){ const cx = p * 128 + 64;
+for (let k = -3; k <= 3; k++){ g.save(); g.translate(cx + k * 9, cy + bh * 0.18); g.rotate(k * 0.32); const L = bh * (0.62 - Math.abs(k) * 0.06);
+const gr = g.createLinearGradient(0, 0, 0, -L); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(160,160,160,0.6)');
+g.fillStyle = gr; g.beginPath(); g.ellipse(0, -L / 2, 7 - Math.abs(k) * 0.6, L / 2, 0, 0, Math.PI * 2); g.fill();
+g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(-0.8, -L * 0.95, 1.6, L * 0.85); g.restore(); }   // a vein down each lobe
+[-1, 1].forEach(sd => { g.strokeStyle = 'rgba(235,235,235,0.9)'; g.lineWidth = 7; g.beginPath(); g.arc(cx + sd * 40, cy, bh * 0.22, sd > 0 ? Math.PI * 0.9 : -Math.PI * 0.1, sd > 0 ? Math.PI * 2.4 : Math.PI * 1.4); g.stroke(); });
+const fx = cx + 64; for (let a = 0; a < 6; a++){ g.save(); g.translate(fx, cy); g.rotate(a * Math.PI / 3); g.fillStyle = 'rgba(220,220,220,0.85)'; g.beginPath(); g.ellipse(0, -9, 4.5, 8, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+const gr = g.createRadialGradient(fx, cy, 0, fx, cy, 6); gr.addColorStop(0, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(fx - 6, cy - 6, 12, 12); }
+for (let x = 6; x < W; x += 16){ const y = vy((FV.pearls[0] + FV.pearls[1]) / 2), gr = g.createRadialGradient(x - 2, y - 2, 0, x, y, 8); gr.addColorStop(0, '#fff'); gr.addColorStop(0.8, '#888'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - 9, y - 9, 18, 18); }
+g.filter = 'none';
+const h = g.getImageData(0, 0, W, Hh).data, Hf = (x, y) => h[((Math.min(Hh - 1, Math.max(0, y))) * W + ((x + W) % W)) * 4] / 255;
+const mk = () => { const cc = document.createElement('canvas'); cc.width = W; cc.height = Hh; return cc; };
+const cn = mk(), ca = mk(), cr = mk(), dn = cn.getContext('2d').createImageData(W, Hh), da = ca.getContext('2d').createImageData(W, Hh), dr = cr.getContext('2d').createImageData(W, Hh);
+for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++){ const o = (y * W + x) * 4, v = Hf(x, y);
+const dx = (Hf(x + 1, y) - Hf(x - 1, y)) * 3.0, dy = (Hf(x, y + 1) - Hf(x, y - 1)) * 3.0, l = Math.hypot(dx, dy, 1);
+dn.data[o] = (-dx / l * 0.5 + 0.5) * 255; dn.data[o + 1] = (dy / l * 0.5 + 0.5) * 255; dn.data[o + 2] = (1 / l * 0.5 + 0.5) * 255; dn.data[o + 3] = 255;
+let nb = 0; for (let k = -3; k <= 3; k++) nb += Hf(x + k * 2, y) + Hf(x, y + k * 2); nb /= 14; const cav = Math.max(0, Math.min(1, 0.5 + (v - nb) * 3.0 + v * 0.3));
+const kk = 0.26 + 0.74 * cav; da.data[o] = 255 * kk; da.data[o + 1] = 232 * kk; da.data[o + 2] = 196 * kk; da.data[o + 3] = 255;
+const rr = 255 * (0.44 - 0.3 * cav); dr.data[o] = dr.data[o + 1] = dr.data[o + 2] = rr; dr.data[o + 3] = 255; }
+cn.getContext('2d').putImageData(dn, 0, 0); ca.getContext('2d').putImageData(da, 0, 0); cr.getContext('2d').putImageData(dr, 0, 0);
+const T = (cc, srgb) => { const t = new THREE.CanvasTexture(cc); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+return { nrm:T(cn), col:T(ca, true), rough:T(cr) }; })();
 const gold = new THREE.MeshPhysicalMaterial({ normalMap:giltMaps.nrm, normalScale:new THREE.Vector2(1.4, 1.4), map:giltMaps.col, roughnessMap:giltMaps.rough, color:new THREE.Color('#f3d07a'),
-  metalness:1.0, roughness:1.0, envMapIntensity:3.0, emissive:new THREE.Color('#d3a043'), emissiveMap:giltMaps.col, emissiveIntensity:0.86, side:THREE.DoubleSide, vertexColors:true });
+metalness:1.0, roughness:1.0, envMapIntensity:3.0, emissive:new THREE.Color('#d3a043'), emissiveMap:giltMaps.col, emissiveIntensity:0.86, side:THREE.DoubleSide, vertexColors:true });
 gold.onBeforeCompile = sh => {
-  sh.vertexShader = 'varying vec3 vLampV;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vLampV = normalize((viewMatrix * modelMatrix * vec4(0.0, 1.0, 1.1, 0.0)).xyz);');
-  const f0 = sh.fragmentShader;
-  sh.fragmentShader = 'varying vec3 vLampV;\n' + f0.replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor.rgb * vColor.rgb;')
-    .replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;',
-      '{ vec3 Hh = normalize(vLampV + normalize(vViewPosition)); float sp = pow(max(dot(normal, Hh), 0.0), 22.0); totalSpecular += diffuseColor.rgb * sp * 3.4 * vColor.r * vColor.r * (1.0 - roughnessFactor * 0.6); }\n  vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;');
-  if (!sh.fragmentShader.includes('vLampV + normalize')) console.warn('gilt: lamp highlight not injected');
+sh.vertexShader = 'varying vec3 vLampV;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vLampV = normalize((viewMatrix * modelMatrix * vec4(0.0, 1.0, 1.1, 0.0)).xyz);');
+const f0 = sh.fragmentShader;
+sh.fragmentShader = 'varying vec3 vLampV;\n' + f0.replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor.rgb * vColor.rgb;')
+.replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;',
+'{ vec3 Hh = normalize(vLampV + normalize(vViewPosition)); float sp = pow(max(dot(normal, Hh), 0.0), 22.0); totalSpecular += diffuseColor.rgb * sp * 3.4 * vColor.r * vColor.r * (1.0 - roughnessFactor * 0.6); }\n  vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;');
+if (!sh.fragmentShader.includes('vLampV + normalize')) console.warn('gilt: lamp highlight not injected');
 };   // the lamp above lights the top rail
 const goldDark = new THREE.MeshStandardMaterial({ color:new THREE.Color('#a77a36'), metalness:0.95, roughness:0.4, envMapIntensity:2.4, emissive:new THREE.Color('#9a6a24'), emissiveIntensity:0.75 });
 const brass = new THREE.MeshStandardMaterial({ color:new THREE.Color('#b08a4a'), metalness:1.0, roughness:0.32, envMapIntensity:1.6 });
 function frameGeo(w, h, fw){
-  // profile [o (out from the sight edge), z (off the wall)], sampled smooth; v = its normalised length (matches FV)
-  const pr = [], add = (o, z) => pr.push([o, z]);
-  const zt = 0.05 + fw * 0.55;   // crown height of the torus
-  for (let i = 0; i <= 6; i++){ const a = Math.PI * i / 6; add(0.012 - Math.cos(a) * 0.012 + 0.0, 0.052 + Math.sin(a) * 0.012); }      // sight bead
-  for (let i = 1; i <= 8; i++){ const t = i / 8; add(0.024 + t * fw * 0.22, 0.052 + 0.006 + (zt * 0.62 - 0.058) * (1 - Math.cos(t * Math.PI / 2))); }   // cove rising
-  for (let i = 1; i <= 16; i++){ const a = Math.PI * i / 16; const c0 = 0.024 + fw * 0.22, c1 = fw * 0.74; add(c0 + (c1 - c0) * (1 - Math.cos(a)) / 2, zt * 0.62 + Math.sin(a) * (zt - zt * 0.62) + (1 - Math.cos(a)) / 2 * (zt * 0.56 - zt * 0.62)); }   // the carved torus
-  for (let i = 1; i <= 8; i++){ const a = Math.PI * i / 8; add(fw * 0.74 + fw * 0.15 * (1 - Math.cos(a)) / 2, zt * 0.56 + Math.sin(a) * fw * 0.05); }   // pearl roll
-  add(fw * 0.92, zt * 0.5); add(fw, zt * 0.42); add(fw, 0.0);                                                       // outer edge down to the wall
-  const L = [0]; for (let i = 1; i < pr.length; i++) L.push(L[i - 1] + Math.hypot(pr[i][0] - pr[i - 1][0], pr[i][1] - pr[i - 1][1])); const LT = L[L.length - 1];
-  const pos = [], nrm = [], uv = [], idx = [], col = [];
-  const sides = [[0, 1, w], [0, -1, w], [1, 0, h], [-1, 0, h]];   // outward dir, the side's length (sight)
-  sides.forEach(([ox, oy, len]) => { const base = pos.length / 3, half = (ox ? w : h) / 2;
-    pr.forEach(([o, z], i) => { const pa = pr[Math.max(0, i - 1)], pb = pr[Math.min(pr.length - 1, i + 1)]; let to = pb[0] - pa[0], tz = pb[1] - pa[1]; const tl = Math.hypot(to, tz) || 1; to /= tl; tz /= tl;
-      const no = -tz, nz = to;   // normal in (outward, z)
-      const ext = len / 2 + o;   // mitre: each profile line runs to the diagonal
-      [-1, 1].forEach(e => { const t = e * ext; let x, y; if (oy){ x = t; y = oy * (h / 2 + o); } else { x = ox * (w / 2 + o); y = t; }
-        pos.push(x, y, z); nrm.push(ox * no, oy * no, nz); uv.push((t + 50) * 2.0, L[i] / LT);
-        const k = 0.42 + 0.58 * Math.pow(Math.min(1, Math.max(0, (y + h / 2 + fw) / (h + 2 * fw))), 1.3) * (0.85 + 0.15 * Math.max(0, nz)); col.push(k, k, k); }); });
-    for (let i = 0; i < pr.length - 1; i++){ const a = base + i * 2, b = a + 1, c = a + 2, d = a + 3;
-      // wind each quad so its face points along its normal
-      const P = k => new THREE.Vector3(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]), n = new THREE.Vector3(nrm[a * 3], nrm[a * 3 + 1], nrm[a * 3 + 2]);
-      const f = new THREE.Vector3().subVectors(P(b), P(a)).cross(new THREE.Vector3().subVectors(P(c), P(a)));
-      if (f.dot(n) >= 0) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d); } });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
-  return g;
+const pr = [], add = (o, z) => pr.push([o, z]);
+const zt = 0.05 + fw * 0.55;   // crown height of the torus
+for (let i = 0; i <= 6; i++){ const a = Math.PI * i / 6; add(0.012 - Math.cos(a) * 0.012 + 0.0, 0.052 + Math.sin(a) * 0.012); }      // sight bead
+for (let i = 1; i <= 8; i++){ const t = i / 8; add(0.024 + t * fw * 0.22, 0.052 + 0.006 + (zt * 0.62 - 0.058) * (1 - Math.cos(t * Math.PI / 2))); }   // cove rising
+for (let i = 1; i <= 16; i++){ const a = Math.PI * i / 16; const c0 = 0.024 + fw * 0.22, c1 = fw * 0.74; add(c0 + (c1 - c0) * (1 - Math.cos(a)) / 2, zt * 0.62 + Math.sin(a) * (zt - zt * 0.62) + (1 - Math.cos(a)) / 2 * (zt * 0.56 - zt * 0.62)); }   // the carved torus
+for (let i = 1; i <= 8; i++){ const a = Math.PI * i / 8; add(fw * 0.74 + fw * 0.15 * (1 - Math.cos(a)) / 2, zt * 0.56 + Math.sin(a) * fw * 0.05); }   // pearl roll
+add(fw * 0.92, zt * 0.5); add(fw, zt * 0.42); add(fw, 0.0);                                                       // outer edge down to the wall
+const L = [0]; for (let i = 1; i < pr.length; i++) L.push(L[i - 1] + Math.hypot(pr[i][0] - pr[i - 1][0], pr[i][1] - pr[i - 1][1])); const LT = L[L.length - 1];
+const pos = [], nrm = [], uv = [], idx = [], col = [];
+const sides = [[0, 1, w], [0, -1, w], [1, 0, h], [-1, 0, h]];   // outward dir, the side's length (sight)
+sides.forEach(([ox, oy, len]) => { const base = pos.length / 3, half = (ox ? w : h) / 2;
+pr.forEach(([o, z], i) => { const pa = pr[Math.max(0, i - 1)], pb = pr[Math.min(pr.length - 1, i + 1)]; let to = pb[0] - pa[0], tz = pb[1] - pa[1]; const tl = Math.hypot(to, tz) || 1; to /= tl; tz /= tl;
+const no = -tz, nz = to;   // normal in (outward, z)
+const ext = len / 2 + o;   // mitre: each profile line runs to the diagonal
+[-1, 1].forEach(e => { const t = e * ext; let x, y; if (oy){ x = t; y = oy * (h / 2 + o); } else { x = ox * (w / 2 + o); y = t; }
+pos.push(x, y, z); nrm.push(ox * no, oy * no, nz); uv.push((t + 50) * 2.0, L[i] / LT);
+const k = 0.42 + 0.58 * Math.pow(Math.min(1, Math.max(0, (y + h / 2 + fw) / (h + 2 * fw))), 1.3) * (0.85 + 0.15 * Math.max(0, nz)); col.push(k, k, k); }); });
+for (let i = 0; i < pr.length - 1; i++){ const a = base + i * 2, b = a + 1, c = a + 2, d = a + 3;
+const P = k => new THREE.Vector3(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]), n = new THREE.Vector3(nrm[a * 3], nrm[a * 3 + 1], nrm[a * 3 + 2]);
+const f = new THREE.Vector3().subVectors(P(b), P(a)).cross(new THREE.Vector3().subVectors(P(c), P(a)));
+if (f.dot(n) >= 0) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d); } });
+const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+return g;
 }
 const picRoot = new THREE.Group(); scene.add(picRoot);
-// a carved shell: a fan of ribs over a domed body (unit size, scaled per frame); full vertex shade so the gilt reads lit
 const cartGeo = (() => { const g = new THREE.SphereGeometry(0.5, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateX(Math.PI / 2); const p = g.attributes.position, col = [];
-  for (let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(y, x), r = Math.hypot(x, y); const rib = 1 + 0.12 * Math.cos(a * 9) * Math.min(1, r * 3);
-    p.setXYZ(i, x * rib, y * rib * (y < 0 ? 0.7 : 1), z * (0.8 + 0.25 * Math.cos(a * 9)) ); col.push(1, 1, 1); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; })();
+for (let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(y, x), r = Math.hypot(x, y); const rib = 1 + 0.12 * Math.cos(a * 9) * Math.min(1, r * 3);
+p.setXYZ(i, x * rib, y * rib * (y < 0 ? 0.7 : 1), z * (0.8 + 0.25 * Math.cos(a * 9)) ); col.push(1, 1, 1); }
+g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; })();
 const lampBrass = new THREE.MeshPhysicalMaterial({ color:new THREE.Color('#c9a05a'), metalness:1.0, roughness:0.28, envMapIntensity:2.6, emissive:new THREE.Color('#4a3010'), emissiveIntensity:0.8 });
 PAINT.forEach((p, i) => {
-  const g = new THREE.Group(); g.position.copy(p.pos); g.rotation.y = p.rotY; picRoot.add(g);
-  const flip = p.name.endsWith('~') ? 1 : 0, nm = p.name.replace('~', ''); const tex = loader.load(`assets/galerie/${nm}.jpg`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; });
-  const c = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), paintMat(tex, i, flip, new THREE.Vector2(p.w, p.h))); c.position.z = 0.045; g.add(c);
-  const fw = Math.max(0.13, Math.min(0.24, 0.1 * Math.sqrt(p.w * p.h) + 0.07));
-  const o = new THREE.Mesh(frameGeo(p.w, p.h, fw), gold); g.add(o);
-  { const zt = 0.05 + fw * 0.55;   // cartouches: a shell at each corner, a larger one at the top centre
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => { const c = new THREE.Mesh(cartGeo, gold); c.scale.set(fw * 0.62, fw * 0.62, fw * 0.5); c.position.set(sx * (p.w / 2 + fw * 0.48), sy * (p.h / 2 + fw * 0.48), zt * 0.86); c.rotation.z = Math.atan2(sy, sx) - Math.PI / 2; g.add(c); });
-    const top = new THREE.Mesh(cartGeo, gold); top.scale.set(fw * 1.05, fw * 0.8, fw * 0.55); top.position.set(0, p.h / 2 + fw * 0.5, zt * 0.9); g.add(top); }
-  // the brass picture light: a bar on two arms
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, Math.min(p.w * 0.7, 1.4), 16), lampBrass); bar.rotation.z = Math.PI / 2; bar.position.set(0, p.h / 2 + fw + 0.12, 0.32); g.add(bar);
-  [-1, 1].forEach(sd => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 6), brass); a.rotation.x = Math.PI / 2; a.position.set(sd * Math.min(p.w * 0.25, 0.4), p.h / 2 + fw + 0.12, 0.16); g.add(a); });
-  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, Math.min(p.w * 0.64, 1.32), 8), new THREE.MeshBasicMaterial({ color:new THREE.Color('#ffb867').multiplyScalar(1.15) }));
-  glow.rotation.z = Math.PI / 2; glow.position.set(0, p.h / 2 + fw + 0.074, 0.32); g.add(glow);
+const g = new THREE.Group(); g.position.copy(p.pos); g.rotation.y = p.rotY; picRoot.add(g);
+const flip = p.name.endsWith('~') ? 1 : 0, nm = p.name.replace('~', ''); const tex = loader.load(`assets/galerie/${nm}.jpg`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; });
+const c = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), paintMat(tex, i, flip, new THREE.Vector2(p.w, p.h))); c.position.z = 0.045; g.add(c);
+const fw = Math.max(0.13, Math.min(0.24, 0.1 * Math.sqrt(p.w * p.h) + 0.07));
+const o = new THREE.Mesh(frameGeo(p.w, p.h, fw), gold); g.add(o);
+{ const zt = 0.05 + fw * 0.55;   // cartouches: a shell at each corner, a larger one at the top centre
+[[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => { const c = new THREE.Mesh(cartGeo, gold); c.scale.set(fw * 0.62, fw * 0.62, fw * 0.5); c.position.set(sx * (p.w / 2 + fw * 0.48), sy * (p.h / 2 + fw * 0.48), zt * 0.86); c.rotation.z = Math.atan2(sy, sx) - Math.PI / 2; g.add(c); });
+const top = new THREE.Mesh(cartGeo, gold); top.scale.set(fw * 1.05, fw * 0.8, fw * 0.55); top.position.set(0, p.h / 2 + fw * 0.5, zt * 0.9); g.add(top); }
+const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, Math.min(p.w * 0.7, 1.4), 16), lampBrass); bar.rotation.z = Math.PI / 2; bar.position.set(0, p.h / 2 + fw + 0.12, 0.32); g.add(bar);
+[-1, 1].forEach(sd => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 6), brass); a.rotation.x = Math.PI / 2; a.position.set(sd * Math.min(p.w * 0.25, 0.4), p.h / 2 + fw + 0.12, 0.16); g.add(a); });
+const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, Math.min(p.w * 0.64, 1.32), 8), new THREE.MeshBasicMaterial({ color:new THREE.Color('#ffb867').multiplyScalar(1.15) }));
+glow.rotation.z = Math.PI / 2; glow.position.set(0, p.h / 2 + fw + 0.074, 0.32); g.add(glow);
 });
-
 /* ---------- benches and the brass rope barrier ---------- */
-// velvet: a fibre normal (fine pile, soft crushed patches), sheen at grazing angles
 const velvetNrm = (() => { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
-  let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const h = new Float32Array(N * N);
-  for (let k = 0; k < 40; k++){ const cx = r() * N, cy = r() * N, rad = 18 + r() * 40, a = (r() - 0.5) * 0.25;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ let dx = x - cx, dy = y - cy; dx -= Math.round(dx / N) * N; dy -= Math.round(dy / N) * N; h[y * N + x] += a * Math.exp(-(dx * dx + dy * dy) / (rad * rad)); } }
-  for (let i = 0; i < N * N; i++) h[i] += (r() - 0.5) * 0.07;
-  const out = g.createImageData(N, N), H = (x, y) => h[((y + N) % N) * N + ((x + N) % N)];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const dx = (H(x + 1, y) - H(x - 1, y)) * 1.6, dy = (H(x, y + 1) - H(x, y - 1)) * 1.6, l = Math.hypot(dx, dy, 1), o = (y * N + x) * 4;
-    out.data[o] = (-dx / l * 0.5 + 0.5) * 255; out.data[o + 1] = (-dy / l * 0.5 + 0.5) * 255; out.data[o + 2] = (1 / l * 0.5 + 0.5) * 255; out.data[o + 3] = 255; }
-  g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const h = new Float32Array(N * N);
+for (let k = 0; k < 40; k++){ const cx = r() * N, cy = r() * N, rad = 18 + r() * 40, a = (r() - 0.5) * 0.25;
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ let dx = x - cx, dy = y - cy; dx -= Math.round(dx / N) * N; dy -= Math.round(dy / N) * N; h[y * N + x] += a * Math.exp(-(dx * dx + dy * dy) / (rad * rad)); } }
+for (let i = 0; i < N * N; i++) h[i] += (r() - 0.5) * 0.07;
+const out = g.createImageData(N, N), H = (x, y) => h[((y + N) % N) * N + ((x + N) % N)];
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const dx = (H(x + 1, y) - H(x - 1, y)) * 1.6, dy = (H(x, y + 1) - H(x, y - 1)) * 1.6, l = Math.hypot(dx, dy, 1), o = (y * N + x) * 4;
+out.data[o] = (-dx / l * 0.5 + 0.5) * 255; out.data[o + 1] = (-dy / l * 0.5 + 0.5) * 255; out.data[o + 2] = (1 / l * 0.5 + 0.5) * 255; out.data[o + 3] = 255; }
+g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 const velvet = new THREE.MeshPhysicalMaterial({ color:new THREE.Color('#10231a'), roughness:0.98, sheen:0.7, sheenRoughness:0.5, sheenColor:new THREE.Color('#6aa383'),
-  normalMap:velvetNrm, normalScale:new THREE.Vector2(0.45, 0.45), envMapIntensity:1.1 });
-// French-polished mahogany: the oak board stained deep red-brown under a clear coat
+normalMap:velvetNrm, normalScale:new THREE.Vector2(0.45, 0.45), envMapIntensity:1.1 });
 const mahog = new THREE.MeshPhysicalMaterial({ color:new THREE.Color('#9a4a26'), roughness:0.5, clearcoat:0.85, clearcoatRoughness:0.14, envMapIntensity:2.2 });
 new THREE.TextureLoader().load('assets/galerie/oak.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; mahog.map = t; mahog.color.set('#5c2c16'); mahog.needsUpdate = true; });
 const BW = 0.8, BL = 3.66, Y0 = 0.5, RR = 0.05;   // cushion plan, top of the skirt, roll of the edge
 function rrPath(w, l, r){ const sh = new THREE.Shape(), x = w / 2, z = l / 2; sh.moveTo(-x + r, -z); sh.lineTo(x - r, -z); sh.quadraticCurveTo(x, -z, x, -z + r); sh.lineTo(x, z - r); sh.quadraticCurveTo(x, z, x - r, z); sh.lineTo(-x + r, z); sh.quadraticCurveTo(-x, z, -x, z - r); sh.lineTo(-x, -z + r); sh.quadraticCurveTo(-x, -z, -x + r, -z); return sh; }
-// the tufting: buttons on a diamond grid, pleats between them and out to the edge
 const BTN = [], PLEAT = [];
 { const rows = 14, z0 = -BL / 2 + 0.205, dz = (BL - 0.41) / (rows - 1);
-  for (let i = 0; i < rows; i++){ const xs = i % 2 ? [0] : [-0.19, 0.19]; xs.forEach(x => BTN.push([x, z0 + i * dz, i])); }
-  BTN.forEach(a => BTN.forEach(b => { if (b[2] === a[2] + 1 && Math.abs(a[0] - b[0]) < 0.25) PLEAT.push([a[0], a[1], b[0], b[1]]); }));
-  BTN.forEach(a => { if (a[0] !== 0) PLEAT.push([a[0], a[1], Math.sign(a[0]) * (BW / 2), a[1]]); }); }
+for (let i = 0; i < rows; i++){ const xs = i % 2 ? [0] : [-0.19, 0.19]; xs.forEach(x => BTN.push([x, z0 + i * dz, i])); }
+BTN.forEach(a => BTN.forEach(b => { if (b[2] === a[2] + 1 && Math.abs(a[0] - b[0]) < 0.25) PLEAT.push([a[0], a[1], b[0], b[1]]); }));
+BTN.forEach(a => { if (a[0] !== 0) PLEAT.push([a[0], a[1], Math.sign(a[0]) * (BW / 2), a[1]]); }); }
 function topH(x, z){
-  const ex = BW / 2 - Math.abs(x), ez = BL / 2 - Math.abs(z), cr = 0.06;
-  let de = Math.min(ex, ez); if (ex < cr && ez < cr) de = cr - Math.hypot(cr - ex, cr - ez);   // distance in from the rounded outline
-  const t = Math.min(1, Math.max(0, de / RR)), roll = Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t)));
-  let h = RR * roll + 0.01 * roll + 0.018 * (1 - Math.pow(x / (BW / 2), 2)) * roll;   // rolled edge, a gently crowned top
-  let tuft = 0;
-  for (const [bx, bz] of BTN){ const dx = x - bx, dz = z - bz; if (Math.abs(dz) > 0.3 || Math.abs(dx) > 0.35) continue; const d2 = dx * dx + dz * dz;
-    tuft -= 0.034 * Math.exp(-d2 / 0.0004) + 0.02 * Math.exp(-d2 / 0.009); }
-  for (const [ax, az, bx, bz] of PLEAT){ if (Math.abs(z - (az + bz) / 2) > 0.3) continue; const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz;
-    const u = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / L2)), px = ax + u * vx - x, pz = az + u * vz - z;
-    tuft -= 0.007 * Math.exp(-(px * px + pz * pz) / 0.00012) * (1 - 0.55 * Math.sin(Math.PI * u)); }
-  return h + tuft * roll;
+const ex = BW / 2 - Math.abs(x), ez = BL / 2 - Math.abs(z), cr = 0.06;
+let de = Math.min(ex, ez); if (ex < cr && ez < cr) de = cr - Math.hypot(cr - ex, cr - ez);   // distance in from the rounded outline
+const t = Math.min(1, Math.max(0, de / RR)), roll = Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t)));
+let h = RR * roll + 0.01 * roll + 0.018 * (1 - Math.pow(x / (BW / 2), 2)) * roll;   // rolled edge, a gently crowned top
+let tuft = 0;
+for (const [bx, bz] of BTN){ const dx = x - bx, dz = z - bz; if (Math.abs(dz) > 0.3 || Math.abs(dx) > 0.35) continue; const d2 = dx * dx + dz * dz;
+tuft -= 0.034 * Math.exp(-d2 / 0.0004) + 0.02 * Math.exp(-d2 / 0.009); }
+for (const [ax, az, bx, bz] of PLEAT){ if (Math.abs(z - (az + bz) / 2) > 0.3) continue; const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz;
+const u = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / L2)), px = ax + u * vx - x, pz = az + u * vz - z;
+tuft -= 0.007 * Math.exp(-(px * px + pz * pz) / 0.00012) * (1 - 0.55 * Math.sin(Math.PI * u)); }
+return h + tuft * roll;
 }
 const cushionGeo = (() => { const NX = 104, NZ = 460, pos = [], uv = [], idx = [];
-  for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++){ let x = -BW / 2 + BW * i / NX, z = -BL / 2 + BL * j / NZ;
-    const cr = 0.06, ex = BW / 2 - Math.abs(x), ez = BL / 2 - Math.abs(z);
-    if (ex < cr && ez < cr){ const ccx = Math.sign(x) * (BW / 2 - cr), ccz = Math.sign(z) * (BL / 2 - cr), dx = x - ccx, dz = z - ccz, d = Math.hypot(dx, dz); if (d > cr){ x = ccx + dx / d * cr; z = ccz + dz / d * cr; } }
-    pos.push(x, Y0 + topH(x, z), z); uv.push(x * 2.2, z * 2.2); }
-  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++){ const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
+for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++){ let x = -BW / 2 + BW * i / NX, z = -BL / 2 + BL * j / NZ;
+const cr = 0.06, ex = BW / 2 - Math.abs(x), ez = BL / 2 - Math.abs(z);
+if (ex < cr && ez < cr){ const ccx = Math.sign(x) * (BW / 2 - cr), ccz = Math.sign(z) * (BL / 2 - cr), dx = x - ccx, dz = z - ccz, d = Math.hypot(dx, dz); if (d > cr){ x = ccx + dx / d * cr; z = ccz + dz / d * cr; } }
+pos.push(x, Y0 + topH(x, z), z); uv.push(x * 2.2, z * 2.2); }
+for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++){ const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
 const skirtGeo = (() => { const M = 360, NV = 10, pts = rrPath(BW, BL, 0.06).getSpacedPoints(M), pos = [], uv = [], idx = []; let acc = 0;
-  for (let i = 0; i <= M; i++){ const p = pts[i % M], pn = pts[(i + 1) % M], pp = pts[(i + M - 1) % M], tx = pn.x - pp.x, tz = pn.y - pp.y, tl = Math.hypot(tx, tz) || 1, nx = tz / tl, nz = -tx / tl;
-    if (i > 0) acc += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
-    for (let v = 0; v <= NV; v++){ const t = v / NV, b = 0.009 * Math.sin(Math.PI * t); pos.push(p.x + nx * b, Y0 - 0.1 * t, p.y + nz * b); uv.push(acc * 2.2, t * 0.22); } }
-  for (let i = 0; i < M; i++) for (let v = 0; v < NV; v++){ const a = i * (NV + 1) + v, b = a + NV + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
+for (let i = 0; i <= M; i++){ const p = pts[i % M], pn = pts[(i + 1) % M], pp = pts[(i + M - 1) % M], tx = pn.x - pp.x, tz = pn.y - pp.y, tl = Math.hypot(tx, tz) || 1, nx = tz / tl, nz = -tx / tl;
+if (i > 0) acc += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+for (let v = 0; v <= NV; v++){ const t = v / NV, b = 0.009 * Math.sin(Math.PI * t); pos.push(p.x + nx * b, Y0 - 0.1 * t, p.y + nz * b); uv.push(acc * 2.2, t * 0.22); } }
+for (let i = 0; i < M; i++) for (let v = 0; v < NV; v++){ const a = i * (NV + 1) + v, b = a + NV + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
 const velvetSide = velvet.clone(); velvetSide.side = THREE.DoubleSide; velvetSide.normalScale = new THREE.Vector2(0.22, 0.22);
-// wood UVs in metres, grain along the given local axis (the board's 0.9 m texture, offset per piece)
 let woodSeed = 3; const woodUV = (geo, axis) => { const p = geo.attributes.position, uv = [], o = [1, 2, 0], a1 = o[axis], a2 = o[a1]; woodSeed = (woodSeed * 16807) % 2147483647; const off = woodSeed / 2147483647;
-  for (let i = 0; i < p.count; i++){ const c = [p.getX(i), p.getY(i), p.getZ(i)]; uv.push((c[a1] + c[a2]) / 0.9 + off, c[axis] / 0.9 + off * 3.1); }
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return geo; };
+for (let i = 0; i < p.count; i++){ const c = [p.getX(i), p.getY(i), p.getZ(i)]; uv.push((c[a1] + c[a2]) / 0.9 + off, c[axis] / 0.9 + off * 3.1); }
+geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return geo; };
 const pipeGeo = y => { const pts = rrPath(BW + 0.008, BL + 0.008, 0.064).getSpacedPoints(240).map(p => new THREE.Vector3(p.x, y, p.y));
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 480, 0.011, 8, true); };
+return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 480, 0.011, 8, true); };
 const btnGeo = new THREE.SphereGeometry(0.016, 14, 8); btnGeo.scale(1, 0.55, 1);
-// turned leg: a block under the frame, ring, vase, bead, bun foot, sitting in a brass cup
 const legGeo = new THREE.LatheGeometry([[0, 0.03], [0.032, 0.03], [0.04, 0.05], [0.036, 0.075], [0.024, 0.09], [0.028, 0.1], [0.022, 0.115], [0.03, 0.15], [0.038, 0.19], [0.034, 0.22], [0.022, 0.25], [0.02, 0.265], [0.03, 0.275], [0.032, 0.285], [0.026, 0.295], [0.0, 0.3]]
-  .map(([x, y]) => new THREE.Vector2(x, y)), 24);
+.map(([x, y]) => new THREE.Vector2(x, y)), 24);
 const legWood = woodUV(legGeo.clone(), 1);
-// a turned stretcher: slim, a swell in the middle, rings near each end
 const stretch = len => { const h = len / 2, pr = [[0, -h], [0.019, -h], [0.019, -h + 0.03], [0.026, -h + 0.045], [0.018, -h + 0.06], [0.016, -h * 0.5], [0.021, 0], [0.016, h * 0.5], [0.018, h - 0.06], [0.026, h - 0.045], [0.019, h - 0.03], [0.019, h], [0, h]];
-  return woodUV(new THREE.LatheGeometry(pr.map(([x, y]) => new THREE.Vector2(x, y)), 16), 1); };
+return woodUV(new THREE.LatheGeometry(pr.map(([x, y]) => new THREE.Vector2(x, y)), 16), 1); };
 const cupGeo = new THREE.LatheGeometry([[0, 0], [0.034, 0], [0.036, 0.008], [0.034, 0.03], [0.0, 0.03]].map(([x, y]) => new THREE.Vector2(x, y)), 24);
 [[-1.0, 0], [-10.0, 0], [ZE - 4.3, Math.PI / 2]].forEach(([z, ry]) => {
-  const g = new THREE.Group(); g.position.set(0, 0, z); g.rotation.y = ry; scene.add(g);
-  const add = (geo, mat, x = 0, y = 0, zz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, zz); g.add(m); return m; };
-  add(cushionGeo, velvet); add(skirtGeo, velvetSide); add(pipeGeo(Y0), velvet); add(pipeGeo(Y0 - 0.1), velvet);
-  BTN.forEach(([bx, bz]) => add(btnGeo, velvet, bx, Y0 + topH(bx, bz) + 0.013, bz));
-  // the frame: apron rails with a bead along their foot, block-topped legs, low stretchers
-  const FW = BW - 0.02, FL = BL - 0.02;
-  const bead = (len, ax) => woodUV(new THREE.CylinderGeometry(0.012, 0.012, len, 12), 1);
-  [-1, 1].forEach(sx => { add(woodUV(new THREE.BoxGeometry(0.035, 0.1, FL), 2), mahog, sx * (FW / 2 - 0.0175), 0.35);
-    [0.3, 0.4].forEach(y => { const b = add(bead(FL), mahog, sx * (FW / 2 - 0.006), y); b.rotation.x = Math.PI / 2; }); });
-  [-1, 1].forEach(sz => { add(woodUV(new THREE.BoxGeometry(FW, 0.1, 0.035), 0), mahog, 0, 0.35, sz * (FL / 2 - 0.0175));
-    [0.3, 0.4].forEach(y => { const b = add(bead(FW), mahog, 0, y, sz * (FL / 2 - 0.006)); b.rotation.z = Math.PI / 2; }); });
-  add(new THREE.BoxGeometry(FW - 0.02, 0.012, FL - 0.02), mahog, 0, 0.306);   // the bottom board: closes the seat from below
-  const LZ = [-1.62, 0, 1.62];
-  [-1, 1].forEach(sx => { LZ.forEach(lz => { const lx = sx * (FW / 2 - 0.045);
-      add(woodUV(new THREE.BoxGeometry(0.075, 0.1, 0.075), 1), mahog, lx, 0.35, lz); add(legWood, mahog, lx, 0, lz); add(cupGeo, brass, lx, 0, lz); });
-    const st = add(stretch(3.24), mahog, sx * (FW / 2 - 0.045), 0.12); st.rotation.x = Math.PI / 2; });
-  [-1.62, 1.62].forEach(lz => { const st = add(stretch(FW - 0.09), mahog, 0, 0.12, lz); st.rotation.z = Math.PI / 2; });
+const g = new THREE.Group(); g.position.set(0, 0, z); g.rotation.y = ry; scene.add(g);
+const add = (geo, mat, x = 0, y = 0, zz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, zz); g.add(m); return m; };
+add(cushionGeo, velvet); add(skirtGeo, velvetSide); add(pipeGeo(Y0), velvet); add(pipeGeo(Y0 - 0.1), velvet);
+BTN.forEach(([bx, bz]) => add(btnGeo, velvet, bx, Y0 + topH(bx, bz) + 0.013, bz));
+const FW = BW - 0.02, FL = BL - 0.02;
+const bead = (len, ax) => woodUV(new THREE.CylinderGeometry(0.012, 0.012, len, 12), 1);
+[-1, 1].forEach(sx => { add(woodUV(new THREE.BoxGeometry(0.035, 0.1, FL), 2), mahog, sx * (FW / 2 - 0.0175), 0.35);
+[0.3, 0.4].forEach(y => { const b = add(bead(FL), mahog, sx * (FW / 2 - 0.006), y); b.rotation.x = Math.PI / 2; }); });
+[-1, 1].forEach(sz => { add(woodUV(new THREE.BoxGeometry(FW, 0.1, 0.035), 0), mahog, 0, 0.35, sz * (FL / 2 - 0.0175));
+[0.3, 0.4].forEach(y => { const b = add(bead(FW), mahog, 0, y, sz * (FL / 2 - 0.006)); b.rotation.z = Math.PI / 2; }); });
+add(new THREE.BoxGeometry(FW - 0.02, 0.012, FL - 0.02), mahog, 0, 0.306);   // the bottom board: closes the seat from below
+const LZ = [-1.62, 0, 1.62];
+[-1, 1].forEach(sx => { LZ.forEach(lz => { const lx = sx * (FW / 2 - 0.045);
+add(woodUV(new THREE.BoxGeometry(0.075, 0.1, 0.075), 1), mahog, lx, 0.35, lz); add(legWood, mahog, lx, 0, lz); add(cupGeo, brass, lx, 0, lz); });
+const st = add(stretch(3.24), mahog, sx * (FW / 2 - 0.045), 0.12); st.rotation.x = Math.PI / 2; });
+[-1.62, 1.62].forEach(lz => { const st = add(stretch(FW - 0.09), mahog, 0, 0.12, lz); st.rotation.z = Math.PI / 2; });
 });
-// the barrier: turned brass posts and twisted silk ropes
 const postBrass = new THREE.MeshPhysicalMaterial({ color:new THREE.Color('#b59255'), metalness:1.0, roughness:0.36, envMapIntensity:2.2, emissive:new THREE.Color('#2a1a06'), emissiveIntensity:0.5, clearcoat:0.4, clearcoatRoughness:0.25 });
 const ropeMat = new THREE.MeshPhysicalMaterial({ color:new THREE.Color('#6a4a22'), roughness:0.62, sheen:1.0, sheenRoughness:0.45, sheenColor:new THREE.Color('#d8b070'), envMapIntensity:0.8 });
 const V2 = a => a.map(([x, y]) => new THREE.Vector2(x, y));
 const postGeo = ((g) => { g.scale(0.72, 1, 0.72); return g; })(new THREE.LatheGeometry(V2([[0, 0], [0.15, 0], [0.153, 0.008], [0.15, 0.018], [0.138, 0.024], [0.13, 0.034], [0.112, 0.042], [0.104, 0.052], [0.08, 0.066], [0.056, 0.08], [0.04, 0.094],
-  [0.034, 0.104], [0.04, 0.112], [0.032, 0.122], [0.023, 0.132], [0.021, 0.3], [0.026, 0.31], [0.021, 0.32], [0.02, 0.62], [0.025, 0.63], [0.02, 0.64], [0.021, 0.79], [0.03, 0.8], [0.036, 0.812],
-  [0.03, 0.824], [0.024, 0.832], [0.026, 0.846], [0.03, 0.866], [0.026, 0.886], [0.018, 0.9], [0.014, 0.912], [0.0, 0.914]]), 32));
+[0.034, 0.104], [0.04, 0.112], [0.032, 0.122], [0.023, 0.132], [0.021, 0.3], [0.026, 0.31], [0.021, 0.32], [0.02, 0.62], [0.025, 0.63], [0.02, 0.64], [0.021, 0.79], [0.03, 0.8], [0.036, 0.812],
+[0.03, 0.824], [0.024, 0.832], [0.026, 0.846], [0.03, 0.866], [0.026, 0.886], [0.018, 0.9], [0.014, 0.912], [0.0, 0.914]]), 32));
 const finialGeo = new THREE.SphereGeometry(0.03, 28, 18), hookGeo = new THREE.TorusGeometry(0.016, 0.0045, 10, 20), capGeo = new THREE.CylinderGeometry(0.019, 0.022, 0.055, 18);
-// a three-strand rope: radius modulated by three lobes that wind along its length
 function ropeGeo(a, b, sag, R){
-  const N = 90, pts = []; const c = 2.2, k0 = Math.cosh(c * 0.5);
-  for (let i = 0; i <= N; i++){ const t = i / N, p = a.clone().lerp(b, t); p.y += sag * (Math.cosh(c * (t - 0.5)) - k0) / (k0 - 1); pts.push(p); }
-  const curve = new THREE.CatmullRomCurve3(pts), L = curve.getLength(), S = Math.ceil(L / 0.004), M = 22;
-  const fr = curve.computeFrenetFrames(S, false), pos = [], nrm = [], uv = [], idx = [];
-  for (let i = 0; i <= S; i++){ const u = i / S, p = curve.getPointAt(u), sl = u * L, Nn = fr.normals[i], Bn = fr.binormals[i];
-    for (let j = 0; j <= M; j++){ const th = j / M * Math.PI * 2, ph = 3 * (th - sl * Math.PI * 2 / 0.085);
-      const r = R * (0.86 + 0.14 * Math.sqrt(Math.abs(Math.sin(ph * 0.5))));   // round strands, narrow grooves
-      const dx = Math.cos(th), dy = Math.sin(th);
-      pos.push(p.x + r * (dx * Nn.x + dy * Bn.x), p.y + r * (dx * Nn.y + dy * Bn.y), p.z + r * (dx * Nn.z + dy * Bn.z)); uv.push(j / M, sl * 8); } }
-  for (let i = 0; i < S; i++) for (let j = 0; j < M; j++){ const q = i * (M + 1) + j, w = q + M + 1; idx.push(q, w, q + 1, q + 1, w, w + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-  return { geo:g, curve };
+const N = 90, pts = []; const c = 2.2, k0 = Math.cosh(c * 0.5);
+for (let i = 0; i <= N; i++){ const t = i / N, p = a.clone().lerp(b, t); p.y += sag * (Math.cosh(c * (t - 0.5)) - k0) / (k0 - 1); pts.push(p); }
+const curve = new THREE.CatmullRomCurve3(pts), L = curve.getLength(), S = Math.ceil(L / 0.004), M = 22;
+const fr = curve.computeFrenetFrames(S, false), pos = [], nrm = [], uv = [], idx = [];
+for (let i = 0; i <= S; i++){ const u = i / S, p = curve.getPointAt(u), sl = u * L, Nn = fr.normals[i], Bn = fr.binormals[i];
+for (let j = 0; j <= M; j++){ const th = j / M * Math.PI * 2, ph = 3 * (th - sl * Math.PI * 2 / 0.085);
+const r = R * (0.86 + 0.14 * Math.sqrt(Math.abs(Math.sin(ph * 0.5))));   // round strands, narrow grooves
+const dx = Math.cos(th), dy = Math.sin(th);
+pos.push(p.x + r * (dx * Nn.x + dy * Bn.x), p.y + r * (dx * Nn.y + dy * Bn.y), p.z + r * (dx * Nn.z + dy * Bn.z)); uv.push(j / M, sl * 8); } }
+for (let i = 0; i < S; i++) for (let j = 0; j < M; j++){ const q = i * (M + 1) + j, w = q + M + 1; idx.push(q, w, q + 1, q + 1, w, w + 1); }
+const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+return { geo:g, curve };
 }
 const POSTS = []; for (let z = 6.4; z > ZE + 1.2; z -= 2.6) POSTS.push(z);
 const HOOK_Y = 0.85;
 [-1, 1].forEach(s => {
-  const xs = s * (HW - 1.05);
-  POSTS.forEach(z => { const p = new THREE.Mesh(postGeo, postBrass); p.position.set(xs, 0, z); scene.add(p);
-    const f = new THREE.Mesh(finialGeo, postBrass); f.position.set(xs, 0.938, z); scene.add(f);
-    [-1, 1].forEach(d => { if ((d < 0 && z === POSTS[0]) || (d > 0 && z === POSTS[POSTS.length - 1])) return;   // a hook ring on each side that holds a rope
-      const h = new THREE.Mesh(hookGeo, postBrass); h.position.set(xs, HOOK_Y, z - d * 0.036); h.rotation.y = Math.PI / 2; scene.add(h); }); });
-  for (let i = 0; i < POSTS.length - 1; i++){
-    const a = new THREE.Vector3(xs, HOOK_Y - 0.05, POSTS[i] - 0.1), b = new THREE.Vector3(xs, HOOK_Y - 0.05, POSTS[i + 1] + 0.1);
-    const { geo, curve } = ropeGeo(a, b, 0.24, 0.016); scene.add(new THREE.Mesh(geo, ropeMat));
-    [[a, curve.getTangentAt(0)], [b, curve.getTangentAt(1).negate()]].forEach(([e, t]) => {   // brass end caps, pointing along the rope, onto the hooks
-      const cap = new THREE.Mesh(capGeo, postBrass); cap.position.copy(e).addScaledVector(t, -0.022); cap.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), t); scene.add(cap);
-      const tip = e.clone().addScaledVector(t, -0.05), ring = new THREE.Vector3(xs, HOOK_Y - 0.012, e.z + (e.z > tip.z ? 0 : 0) + Math.sign(tip.z - e.z) * 0.0);
-      const post = POSTS.reduce((m, pz) => Math.abs(pz - e.z) < Math.abs(m - e.z) ? pz : m, POSTS[0]); ring.z = post + Math.sign(e.z - post) * 0.036;
-      const v = ring.clone().sub(tip), pin = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, v.length(), 8), postBrass);
-      pin.position.copy(tip).addScaledVector(v, 0.5); pin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize()); scene.add(pin); });
-  }
+const xs = s * (HW - 1.05);
+POSTS.forEach(z => { const p = new THREE.Mesh(postGeo, postBrass); p.position.set(xs, 0, z); scene.add(p);
+const f = new THREE.Mesh(finialGeo, postBrass); f.position.set(xs, 0.938, z); scene.add(f);
+[-1, 1].forEach(d => { if ((d < 0 && z === POSTS[0]) || (d > 0 && z === POSTS[POSTS.length - 1])) return;   // a hook ring on each side that holds a rope
+const h = new THREE.Mesh(hookGeo, postBrass); h.position.set(xs, HOOK_Y, z - d * 0.036); h.rotation.y = Math.PI / 2; scene.add(h); }); });
+for (let i = 0; i < POSTS.length - 1; i++){
+const a = new THREE.Vector3(xs, HOOK_Y - 0.05, POSTS[i] - 0.1), b = new THREE.Vector3(xs, HOOK_Y - 0.05, POSTS[i + 1] + 0.1);
+const { geo, curve } = ropeGeo(a, b, 0.24, 0.016); scene.add(new THREE.Mesh(geo, ropeMat));
+[[a, curve.getTangentAt(0)], [b, curve.getTangentAt(1).negate()]].forEach(([e, t]) => {   // brass end caps, pointing along the rope, onto the hooks
+const cap = new THREE.Mesh(capGeo, postBrass); cap.position.copy(e).addScaledVector(t, -0.022); cap.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), t); scene.add(cap);
+const tip = e.clone().addScaledVector(t, -0.05), ring = new THREE.Vector3(xs, HOOK_Y - 0.012, e.z + (e.z > tip.z ? 0 : 0) + Math.sign(tip.z - e.z) * 0.0);
+const post = POSTS.reduce((m, pz) => Math.abs(pz - e.z) < Math.abs(m - e.z) ? pz : m, POSTS[0]); ring.z = post + Math.sign(e.z - post) * 0.036;
+const v = ring.clone().sub(tip), pin = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, v.length(), 8), postBrass);
+pin.position.copy(tip).addScaledVector(v, 0.5); pin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize()); scene.add(pin); });
+}
 });
-
 /* ---------- light for the physical materials: the laylight and an environment captured in the room ---------- */
 scene.add(new THREE.HemisphereLight(new THREE.Color('#fff1dc'), new THREE.Color('#3a1612'), 1.1));
 const key = new THREE.DirectionalLight(new THREE.Color('#fff3e0'), 1.1); key.position.set(0, 10, 2); scene.add(key);
 { const cubeRT = new THREE.WebGLCubeRenderTarget(256, { type:THREE.HalfFloatType }); const cubeCam = new THREE.CubeCamera(0.1, 60, cubeRT);
-  cubeCam.position.set(0, 2.6, -6); picRoot.visible = false; cubeCam.update(renderer, scene); picRoot.visible = true;
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromCubemap(cubeRT.texture).texture; scene.environmentIntensity = 1.2; pm.dispose(); }
-
+cubeCam.position.set(0, 2.6, -6); picRoot.visible = false; cubeCam.update(renderer, scene); picRoot.visible = true;
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromCubemap(cubeRT.texture).texture; scene.environmentIntensity = 1.2; pm.dispose(); }
 /* ---------- post ---------- */
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type:THREE.HalfFloatType, samples:Math.min(devicePixelRatio, 1.5) > 1.25 ? 2 : 4 }));   // true MSAA: the mouldings' fine steps don't break into dashes
 composer.addPass(new RenderPass(scene, camera));
@@ -833,32 +757,30 @@ gtao.updateGtaoMaterial({ radius:0.55, distanceExponent:1.6, thickness:1.2, scal
 composer.addPass(gtao);
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.4, 0.85); composer.addPass(bloom);
 composer.addPass(new ShaderPass({ uniforms:{ tDiffuse:{ value:null } }, vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader:`uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = (vUv - 0.5) * vec2(1.15, 1.0); gl_FragColor = vec4(c.rgb * (1.0 - smoothstep(0.35, 0.9, length(d)) * 0.3), c.a); }` }));   /* a lens vignette: the room falls away to the corners */
+fragmentShader:`uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = (vUv - 0.5) * vec2(1.15, 1.0); gl_FragColor = vec4(c.rgb * (1.0 - smoothstep(0.35, 0.9, length(d)) * 0.3), c.a); }` }));   /* a lens vignette: the room falls away to the corners */
 composer.addPass(new OutputPass());
 composer.addPass(new ShaderPass({ uniforms:{ tDiffuse:{ value:null } }, vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader:`uniform sampler2D tDiffuse; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      c = mix(c, c * c * (3.0 - 2.0 * c), 0.25);                                   // a gentle S-curve
-      c *= mix(vec3(0.97, 0.98, 1.0), vec3(1.025, 1.0, 0.955), smoothstep(0.15, 0.75, l));   // warm highlights, neutral shadows
-      c = c * 0.965 + vec3(0.016, 0.012, 0.01);                                     // lifted blacks, like film
-      c += (h(floor(gl_FragCoord.xy)) - 0.5) * 0.018;                             // a fine static grain
-      gl_FragColor = vec4(c, 1.0); }` }));   /* the photographic grade */
+fragmentShader:`uniform sampler2D tDiffuse; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+c = mix(c, c * c * (3.0 - 2.0 * c), 0.25);                                   // a gentle S-curve
+c *= mix(vec3(0.97, 0.98, 1.0), vec3(1.025, 1.0, 0.955), smoothstep(0.15, 0.75, l));   // warm highlights, neutral shadows
+c = c * 0.965 + vec3(0.016, 0.012, 0.01);                                     // lifted blacks, like film
+c += (h(floor(gl_FragCoord.xy)) - 0.5) * 0.018;                             // a fine static grain
+gl_FragColor = vec4(c, 1.0); }` }));   /* the photographic grade */
 composer.addPass(new SMAAPass(1, 1));
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h); composer.setSize(w, h); camera.aspect = w / h; camera.fov = w / h < 1 ? 60 : 41; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
-
 /* ---------- the walk: scroll moves you slowly down the gallery toward the great canvas ---------- */
 let p = 0, pT = 0;
 const readScroll = () => { const H = document.documentElement.scrollHeight - innerHeight; pT = H > 0 ? Math.min(1, Math.max(0, scrollY / H)) : 0; };
 addEventListener('scroll', readScroll, { passive:true }); readScroll();
-// look anywhere: drag with the mouse or a finger (touch: sideways; vertical swipes still walk), arrows / A-D, double-click or R to face ahead
 let yaw = 0, pitch = 0, yawS = 0, pitchS = 0, vY = 0, vP = 0, drag = null; const keys = {};
 canvas.style.touchAction = 'pan-y'; canvas.style.cursor = 'grab';
 canvas.addEventListener('pointerdown', e => { if (e.button !== 0) return; drag = { id:e.pointerId, x:e.clientX, y:e.clientY, t:performance.now(), touch:e.pointerType === 'touch' }; vY = vP = 0;
-  try { canvas.setPointerCapture(e.pointerId); } catch {} canvas.style.cursor = 'grabbing'; });
+try { canvas.setPointerCapture(e.pointerId); } catch {} canvas.style.cursor = 'grabbing'; });
 canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const k = camera.fov * Math.PI / 180 / innerHeight, now = performance.now(), dt = Math.max(8, now - drag.t) / 1000;
-  const dx = (e.clientX - drag.x) * k, dy = drag.touch ? 0 : (e.clientY - drag.y) * k;
-  yaw += dx; pitch += dy; vY = vY * 0.6 + dx / dt * 0.4; vP = vP * 0.6 + dy / dt * 0.4; drag.x = e.clientX; drag.y = e.clientY; drag.t = now; });
+const dx = (e.clientX - drag.x) * k, dy = drag.touch ? 0 : (e.clientY - drag.y) * k;
+yaw += dx; pitch += dy; vY = vY * 0.6 + dx / dt * 0.4; vP = vP * 0.6 + dy / dt * 0.4; drag.x = e.clientX; drag.y = e.clientY; drag.t = now; });
 const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; if (performance.now() - drag.t > 90) vY = vP = 0; vY = Math.max(-3, Math.min(3, vY)); vP = Math.max(-3, Math.min(3, vP)); drag = null; canvas.style.cursor = 'grab'; };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 const recentre = () => { yaw = Math.round(yaw / (2 * Math.PI)) * 2 * Math.PI; pitch = 0; vY = vP = 0; };
@@ -867,36 +789,34 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowlef
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const ease = t => t * t * (3 - 2 * t);
 function camAt(t){
-  const z = lerp(7.3, -15.2, ease(t));
-  const pos = new THREE.Vector3(Math.sin(t * Math.PI * 1.0) * 0.35, 1.78, z);
-  const look = new THREE.Vector3(Math.sin(t * Math.PI) * -0.6, lerp(2.65, 2.35, t), ZE - ROOM2);
-  return { pos, look };
+const z = lerp(7.3, -15.2, ease(t));
+const pos = new THREE.Vector3(Math.sin(t * Math.PI * 1.0) * 0.35, 1.78, z);
+const look = new THREE.Vector3(Math.sin(t * Math.PI) * -0.6, lerp(2.65, 2.35, t), ZE - ROOM2);
+return { pos, look };
 }
 const hero = document.getElementById('hero'), cue = document.getElementById('cue'), veil = document.getElementById('veil');
 let last = performance.now(), time = 0;
 function frame(now){
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
-  p += (pT - p) * (1 - Math.exp(-dt * 2.0));
-  if (!drag){ yaw += vY * dt; pitch += vP * dt; const d = Math.exp(-dt * 5); vY *= d; vP *= d; }
-  yaw += (((keys.arrowleft || keys.a) ? 1 : 0) - ((keys.arrowright || keys.d) ? 1 : 0)) * 1.1 * dt;
-  pitch = Math.max(-1.2, Math.min(1.4, pitch));
-  { const f = 1 - Math.exp(-dt * 12); yawS += (yaw - yawS) * f; pitchS += (pitch - pitchS) * f; }
-  const c = camAt(p), bd = c.look.clone().sub(c.pos);
-  const Y = Math.atan2(-bd.x, -bd.z) + yawS, PT = Math.max(-1.35, Math.min(1.45, Math.atan2(bd.y, Math.hypot(bd.x, bd.z)) + pitchS));
-  camera.position.copy(c.pos); camera.lookAt(c.pos.x - Math.sin(Y) * Math.cos(PT), c.pos.y + Math.sin(PT), c.pos.z - Math.cos(Y) * Math.cos(PT));
-  // the dive (driven by the landing page, 0 → 1): from the end of the walk straight into the great canvas, until it fills the view
-  const dv = Math.min(1, window.__dive || 0);
-  if (dv > 0){ const k = ease(dv), P8 = PAINT.find(q => q.name === 't8'), tn = Math.tan(camera.fov * Math.PI / 360);
-    const d = window.__diveFx ? window.__diveFx * P8.w / 2 / (tn * camera.aspect) : 0.985 * Math.min(P8.h / 2 / tn, P8.w / 2 / (tn * camera.aspect)), q0 = camera.quaternion.clone();
-    camera.position.lerp(new THREE.Vector3(P8.pos.x, P8.pos.y, P8.pos.z + d), k); camera.lookAt(P8.pos);
-    camera.quaternion.slerpQuaternions(q0, camera.quaternion.clone(), k); }
-  const h = 1 - SS(p, 0.02, 0.12); hero.style.opacity = h; cue.style.opacity = h;
-  if (window.__camOv) window.__camOv(camera);   // test hook: a fixed camera for close-ups
-  composer.render(); if (window.__afterFrame) window.__afterFrame(p);   // test hook (flicker checks)
-  requestAnimationFrame(frame);
+const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+p += (pT - p) * (1 - Math.exp(-dt * 2.0));
+if (!drag){ yaw += vY * dt; pitch += vP * dt; const d = Math.exp(-dt * 5); vY *= d; vP *= d; }
+yaw += (((keys.arrowleft || keys.a) ? 1 : 0) - ((keys.arrowright || keys.d) ? 1 : 0)) * 1.1 * dt;
+pitch = Math.max(-1.2, Math.min(1.4, pitch));
+{ const f = 1 - Math.exp(-dt * 12); yawS += (yaw - yawS) * f; pitchS += (pitch - pitchS) * f; }
+const c = camAt(p), bd = c.look.clone().sub(c.pos);
+const Y = Math.atan2(-bd.x, -bd.z) + yawS, PT = Math.max(-1.35, Math.min(1.45, Math.atan2(bd.y, Math.hypot(bd.x, bd.z)) + pitchS));
+camera.position.copy(c.pos); camera.lookAt(c.pos.x - Math.sin(Y) * Math.cos(PT), c.pos.y + Math.sin(PT), c.pos.z - Math.cos(Y) * Math.cos(PT));
+const dv = Math.min(1, window.__dive || 0);
+if (dv > 0){ const k = ease(dv), P8 = PAINT.find(q => q.name === 't8'), tn = Math.tan(camera.fov * Math.PI / 360);
+const d = window.__diveFx ? window.__diveFx * P8.w / 2 / (tn * camera.aspect) : 0.985 * Math.min(P8.h / 2 / tn, P8.w / 2 / (tn * camera.aspect)), q0 = camera.quaternion.clone();
+camera.position.lerp(new THREE.Vector3(P8.pos.x, P8.pos.y, P8.pos.z + d), k); camera.lookAt(P8.pos);
+camera.quaternion.slerpQuaternions(q0, camera.quaternion.clone(), k); }
+const h = 1 - SS(p, 0.02, 0.12); hero.style.opacity = h; cue.style.opacity = h;
+if (window.__camOv) window.__camOv(camera);   // test hook: a fixed camera for close-ups
+composer.render(); if (!window.__ready) window.__ready = true; if (window.__afterFrame) window.__afterFrame(p);   // test hook (flicker checks)
+requestAnimationFrame(frame);
 }
 requestAnimationFrame(t => { last = t; veil.style.opacity = 0; frame(t); });
-window.__dbg = { go:v => { pT = p = v; }, look:(y, pi) => { yaw = yawS = y; pitch = pitchS = pi; vY = vP = 0; }, touch:() => 0, camera, scene, renderer };
-</script>
+window.__dbg = { go:v => { pT = p = v; }, look:(y, pi) => { yaw = yawS = y; pitch = pitchS = pi; vY = vP = 0; }, touch:() => 0, camera, scene, renderer };</script>
 </body>
 </html>
