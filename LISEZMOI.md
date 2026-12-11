@@ -1,6 +1,6 @@
 # Lumiere — Musée des arts (landing page)
 
-Version v48, 10 décembre 2026 : on entre par la façade et le grand escalier, la porte ouvre sur la Galerie, on plonge dans le grand paysage qui se déchire sur la salle des antiques, puis les lumières s'éteignent autour de la déesse et la page sort du noir. Fichiers allégés pour la mise en ligne (images recompressées, code sans commentaires).
+Version v50, 11 décembre 2026 : nouveau héros (grand titre, vitrine en verre pour l’exposition, adresse et horaires dans l’en-tête) et nouveau logo (fronton rayonnant). Avant : on entre par la façade et le grand escalier, la porte ouvre sur la Galerie, on plonge dans le grand paysage qui se déchire sur la salle des antiques, puis les lumières s'éteignent autour de la déesse et la page sort du noir. Fichiers allégés pour la mise en ligne (images recompressées, code sans commentaires).
 
 ## Lancer en local
 
